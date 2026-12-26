@@ -45,7 +45,7 @@ export default function Explore() {
       try {
         const response = await categoryAPI.getCategories();
         setCategories(response.data.categories);
-      } catch (error) {
+      } catch {
         toast.error("Failed to load categories");
       }
     };
@@ -77,7 +77,7 @@ export default function Explore() {
       setProducts(response.data.products);
       setTotalPages(response.data.pagination.pages);
       setTotalCount(response.data.pagination.total ?? response.data.products.length);
-    } catch (error) {
+    } catch {
       toast.error("Failed to load products");
     } finally {
       setLoading(false);

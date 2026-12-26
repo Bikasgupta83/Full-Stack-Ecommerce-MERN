@@ -2,6 +2,7 @@ import { Heart, Eye, Trash2, ShoppingBag, Star } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { useNavigate } from "react-router-dom";
+import { resolveImageUrl } from "../utils/imageUrl";
 
 function ProductCard({ product, variant = "default" }) {
   const { addToCart } = useCart();
@@ -10,7 +11,7 @@ function ProductCard({ product, variant = "default" }) {
 
   const productId = product._id || product.id;
   const name = product.name || product.title;
-  const image = product.images?.[0] || product.image;
+  const image = resolveImageUrl(product.images?.[0] || product.image);
   const basePrice = Number(product.price || 0);
   const discount = Number(product.discount || 0);
   const price = discount > 0 ? basePrice * (1 - discount / 100) : basePrice;

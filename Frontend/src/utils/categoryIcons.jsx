@@ -62,7 +62,7 @@ const iconRegistry = {
   "Health & Beauty": Tag,
 };
 
-export function getCategoryIcon(nameOrIcon) {
+function getCategoryIcon(nameOrIcon) {
   if (!nameOrIcon) return Package;
   if (iconRegistry[nameOrIcon]) return iconRegistry[nameOrIcon];
   const lower = String(nameOrIcon).toLowerCase();

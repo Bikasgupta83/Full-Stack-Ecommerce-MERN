@@ -5,6 +5,7 @@ import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { orderAPI } from "../services/api";
 import { toast } from "react-toastify";
+import { resolveImageUrl } from "../utils/imageUrl";
 
 const paymentMethods = [
   { id: "card", label: "Credit / Debit Card", desc: "Visa, Mastercard, Amex", icon: CreditCard },
@@ -237,7 +238,10 @@ const CheckoutPage = () => {
                   <div key={item._id} className="py-3 flex items-center gap-3.5">
                     <div className="w-14 h-14 bg-[#F2F0EC] border border-[#E5E2DC] rounded-md p-1.5 flex-shrink-0">
                       <img
-                        src={product.images?.[0] || product.image || "https://via.placeholder.com/100"}
+                        src={resolveImageUrl(
+                          product.images?.[0] || product.image,
+                          "https://via.placeholder.com/100"
+                        )}
                         alt={product.name}
                         className="w-full h-full object-contain"
                       />

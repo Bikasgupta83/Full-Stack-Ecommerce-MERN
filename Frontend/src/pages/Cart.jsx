@@ -4,6 +4,7 @@ import { Trash2, ShoppingBag, ArrowRight, Minus, Plus, Truck } from "lucide-reac
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "react-toastify";
+import { resolveImageUrl } from "../utils/imageUrl";
 
 const CartPage = () => {
   const navigate = useNavigate();
@@ -132,11 +133,10 @@ const CartPage = () => {
                       className="w-20 h-20 sm:w-24 sm:h-24 bg-[#F2F0EC] border border-[#E5E2DC] rounded-md p-2 flex-shrink-0 flex items-center justify-center"
                     >
                       <img
-                        src={
-                          product?.images?.[0] ||
-                          product?.image ||
+                        src={resolveImageUrl(
+                          product?.images?.[0] || product?.image,
                           "https://via.placeholder.com/100"
-                        }
+                        )}
                         alt={product?.name || "Product"}
                         className="w-full h-full object-contain"
                       />

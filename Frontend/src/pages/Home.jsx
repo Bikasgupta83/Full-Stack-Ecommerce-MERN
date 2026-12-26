@@ -16,6 +16,7 @@ import HeroSection from "../components/HeroSection";
 import SectionHeaderBlock from "../components/SectionHeaderBlock";
 import { productAPI, categoryAPI } from "../services/api";
 import { toast } from "react-toastify";
+import { resolveImageUrl } from "../utils/imageUrl";
 
 export default function Home() {
   const [categories, setCategories] = useState([]);
@@ -49,7 +50,7 @@ export default function Home() {
         const smalls = exploreRes.data.products.slice(1, 4);
         setNewArrival({ tall, smalls });
       }
-    } catch (error) {
+    } catch {
       toast.error("Failed to load products");
     } finally {
       setLoading(false);
@@ -66,10 +67,7 @@ export default function Home() {
   if (loading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="hidden lg:block lg:col-span-3 h-[480px] bg-[#F2F0EC] rounded-lg animate-pulse" />
-          <div className="lg:col-span-9 h-[420px] lg:h-[480px] bg-[#E5E2DC] rounded-lg animate-pulse" />
-        </div>
+        <div className="h-[420px] lg:h-[520px] bg-[#E5E2DC] rounded-lg animate-pulse" />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="space-y-3">
@@ -231,11 +229,10 @@ export default function Home() {
                 className="lg:col-span-6 relative rounded-lg overflow-hidden bg-[#171614] group min-h-[380px] sm:min-h-[480px] flex"
               >
                 <img
-                  src={
-                    newArrival.tall.images?.[0] ||
-                    newArrival.tall.image ||
+                  src={resolveImageUrl(
+                    newArrival.tall.images?.[0] || newArrival.tall.image,
                     "https://via.placeholder.com/600"
-                  }
+                  )}
                   alt={newArrival.tall.name}
                   className="absolute inset-0 w-full h-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-[1.03]"
                 />
@@ -268,7 +265,10 @@ export default function Home() {
                     }`}
                   >
                     <img
-                      src={p.images?.[0] || p.image || "https://via.placeholder.com/400"}
+                      src={resolveImageUrl(
+                        p.images?.[0] || p.image,
+                        "https://via.placeholder.com/400"
+                      )}
                       alt={p.name}
                       className="absolute inset-0 w-full h-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-[1.03]"
                     />
