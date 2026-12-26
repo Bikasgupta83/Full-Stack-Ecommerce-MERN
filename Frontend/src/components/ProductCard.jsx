@@ -2,7 +2,7 @@ import { Heart, Eye, Trash2, ShoppingBag, Star } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { useNavigate } from "react-router-dom";
-import { resolveImageUrl } from "../utils/imageUrl";
+import { resolveProductImage } from "../utils/imageUrl";
 
 function ProductCard({ product, variant = "default" }) {
   const { addToCart } = useCart();
@@ -11,7 +11,7 @@ function ProductCard({ product, variant = "default" }) {
 
   const productId = product._id || product.id;
   const name = product.name || product.title;
-  const image = resolveImageUrl(product.images?.[0] || product.image);
+  const image = resolveProductImage(product);
   const basePrice = Number(product.price || 0);
   const discount = Number(product.discount || 0);
   const price = discount > 0 ? basePrice * (1 - discount / 100) : basePrice;
@@ -124,7 +124,7 @@ function ProductCard({ product, variant = "default" }) {
           src={image || "https://via.placeholder.com/400x400?text=No+Image"}
           alt={name}
           loading="lazy"
-          className="w-full h-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+          className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300 ease-out group-hover:scale-[1.04]"
         />
 
         {/* Slide-up add to cart bar on desktop hover */}

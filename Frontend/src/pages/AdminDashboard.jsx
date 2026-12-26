@@ -16,7 +16,7 @@ import {
   DollarSign,
 } from "lucide-react";
 import { CategoryIcon } from "../utils/categoryIcons";
-import { resolveImageUrl } from "../utils/imageUrl";
+import { resolveImageUrl, resolveProductImage, resolveProductImages } from "../utils/imageUrl";
 
 const statusBadge = {
   delivered: "bg-[#F0FDF4] text-[#166534] border-[#BBF7D0]",
@@ -437,7 +437,7 @@ export default function AdminDashboard() {
                         <div className="flex items-center gap-3 min-w-[220px]">
                           <div className="w-10 h-10 bg-[#F2F0EC] border border-[#E5E2DC] rounded p-1 flex-shrink-0">
                             <img
-                              src={resolveImageUrl(product.images?.[0], "https://via.placeholder.com/80")}
+                              src={resolveProductImage(product, "https://via.placeholder.com/80")}
                               alt={product.name}
                               className="w-full h-full object-contain"
                             />
@@ -779,13 +779,13 @@ export default function AdminDashboard() {
                   onChange={(e) => setProductImages(Array.from(e.target.files).slice(0, 5))}
                   className="input-field py-2 text-xs file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-medium file:bg-[#F2F0EC] file:text-[#171614]"
                 />
-                {(editingProduct?.images?.length > 0 || imagePreviews.length > 0) && (
+                {(editingProduct || imagePreviews.length > 0) && (
                   <div className="flex flex-wrap gap-2 mt-3">
-                    {editingProduct?.images?.map((img, i) => (
+                    {editingProduct && resolveProductImages(editingProduct).map((img, i) => (
                       <div
                         key={`existing-${i}`}
                         className="w-16 h-16 bg-[#F2F0EC] border border-[#E5E2DC] rounded-md p-1"
-                        title="Current uploaded image"
+                        title="Current product image"
                       >
                         <img
                           src={resolveImageUrl(img)}

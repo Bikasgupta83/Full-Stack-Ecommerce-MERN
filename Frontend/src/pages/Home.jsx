@@ -16,7 +16,7 @@ import HeroSection from "../components/HeroSection";
 import SectionHeaderBlock from "../components/SectionHeaderBlock";
 import { productAPI, categoryAPI } from "../services/api";
 import { toast } from "react-toastify";
-import { resolveImageUrl } from "../utils/imageUrl";
+import { resolveProductImage } from "../utils/imageUrl";
 
 export default function Home() {
   const [categories, setCategories] = useState([]);
@@ -229,8 +229,8 @@ export default function Home() {
                 className="lg:col-span-6 relative rounded-lg overflow-hidden bg-[#171614] group min-h-[380px] sm:min-h-[480px] flex"
               >
                 <img
-                  src={resolveImageUrl(
-                    newArrival.tall.images?.[0] || newArrival.tall.image,
+                  src={resolveProductImage(
+                    newArrival.tall,
                     "https://via.placeholder.com/600"
                   )}
                   alt={newArrival.tall.name}
@@ -265,10 +265,7 @@ export default function Home() {
                     }`}
                   >
                     <img
-                      src={resolveImageUrl(
-                        p.images?.[0] || p.image,
-                        "https://via.placeholder.com/400"
-                      )}
+                      src={resolveProductImage(p, "https://via.placeholder.com/400")}
                       alt={p.name}
                       className="absolute inset-0 w-full h-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-[1.03]"
                     />

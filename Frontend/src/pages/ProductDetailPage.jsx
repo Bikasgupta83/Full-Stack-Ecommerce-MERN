@@ -17,7 +17,7 @@ import RatingStars from "../components/RatingStars";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { toast } from "react-toastify";
-import { resolveImageUrl } from "../utils/imageUrl";
+import { resolveProductImages } from "../utils/imageUrl";
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -103,16 +103,10 @@ export default function ProductDetailPage() {
     );
   }
 
-  const rawImages =
-    product.images && product.images.length > 0
-      ? product.images
-      : product.image
-      ? [product.image]
-      : [];
-  const images =
-    rawImages.length > 0
-      ? rawImages.map((img) => resolveImageUrl(img))
-      : ["https://via.placeholder.com/600x600?text=No+Image"];
+  const images = resolveProductImages(
+    product,
+    "https://via.placeholder.com/600x600?text=No+Image"
+  );
 
   const basePrice = Number(product.price || 0);
   const discount = Number(product.discount || 0);
@@ -162,7 +156,7 @@ export default function ProductDetailPage() {
             <img
               src={images[selectedImage] || images[0]}
               alt={product.name}
-              className="w-full h-full object-contain"
+              className="w-full h-full object-contain mix-blend-multiply"
             />
           </div>
 
@@ -182,7 +176,7 @@ export default function ProductDetailPage() {
                   <img
                     src={img}
                     alt={`${product.name} view ${i + 1}`}
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-contain mix-blend-multiply"
                   />
                 </button>
               ))}

@@ -4,7 +4,7 @@ import { orderAPI } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "react-toastify";
 import { Package, ArrowRight } from "lucide-react";
-import { resolveImageUrl } from "../utils/imageUrl";
+import { resolveProductImage } from "../utils/imageUrl";
 
 const statusStyles = {
   delivered: "bg-[#F0FDF4] text-[#166534] border-[#BBF7D0]",
@@ -145,7 +145,7 @@ export default function MyOrders() {
                   <div key={index} className="py-4 flex items-center gap-4">
                     <div className="w-14 h-14 bg-[#F2F0EC] border border-[#E5E2DC] rounded-md p-1.5 flex-shrink-0">
                       <img
-                        src={resolveImageUrl(item.image, "https://via.placeholder.com/100")}
+                        src={resolveProductImage(item, "https://via.placeholder.com/100")}
                         alt={item.name}
                         className="w-full h-full object-contain"
                       />
