@@ -1,8 +1,10 @@
 export default function SectionHeading({ label }) {
   return (
-    <div className="flex items-center gap-2 mb-6">
-      <span className="w-4 h-6 bg-red-500 rounded-md" />
-      <span className="text-red-500 font-semibold text-xl">{label}</span>
+    <div className="flex items-center gap-2.5 mb-6">
+      <span className="h-px w-5 bg-[#C2410C]" />
+      <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#78716C]">
+        {label}
+      </span>
     </div>
   );
 }

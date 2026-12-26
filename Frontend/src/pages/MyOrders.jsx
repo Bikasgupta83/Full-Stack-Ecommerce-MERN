@@ -3,7 +3,15 @@ import { Link } from "react-router-dom";
 import { orderAPI } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "react-toastify";
-import { Package } from "lucide-react";
+import { Package, ArrowRight } from "lucide-react";
+
+const statusStyles = {
+  delivered: "bg-[#F0FDF4] text-[#166534] border-[#BBF7D0]",
+  pending: "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]",
+  processing: "bg-[#F2F0EC] text-[#171614] border-[#E5E2DC]",
+  shipped: "bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE]",
+  cancelled: "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]",
+};
 
 export default function MyOrders() {
   const [orders, setOrders] = useState([]);
@@ -30,136 +38,160 @@ export default function MyOrders() {
 
   if (!isAuthenticated) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center py-12">
-          <p className="text-gray-500 text-lg mb-4">Please login to view your orders</p>
-          <Link to="/login" className="text-red-500 hover:underline">
-            Login
-          </Link>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
+        <div className="w-12 h-12 rounded-md bg-[#F2F0EC] flex items-center justify-center mx-auto mb-5 text-[#57534E]">
+          <Package className="h-5 w-5" />
         </div>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
-        </div>
+        <h1 className="text-2xl font-medium text-[#171614] mb-2">
+          Sign in to view orders
+        </h1>
+        <p className="text-sm text-[#78716C] mb-6 max-w-sm mx-auto">
+          Track shipments and review your past purchases.
+        </p>
+        <Link to="/login" className="btn-primary">
+          Sign in
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex items-center gap-3 mb-6">
-        <Package className="h-8 w-8 text-red-500" />
-        <h1 className="text-3xl font-bold">My Orders</h1>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div className="border-b border-[#E5E2DC] pb-5 mb-8">
+        <p className="text-xs text-[#78716C] mb-2">
+          <Link to="/" className="hover:text-[#171614]">Home</Link>
+          <span className="mx-1.5">/</span>
+          <span className="text-[#171614]">My orders</span>
+        </p>
+        <h1 className="text-3xl font-medium tracking-[-0.025em] text-[#171614]">
+          Order history
+        </h1>
       </div>
 
-      {orders.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-lg border">
-          <Package className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500 text-lg mb-4">You haven't placed any orders yet</p>
-          <Link
-            to="/explore"
-            className="inline-block bg-red-500 text-white px-6 py-2 rounded-md hover:bg-red-600 transition"
-          >
-            Start Shopping
+      {loading ? (
+        <div className="space-y-4">
+          {[...Array(2)].map((_, i) => (
+            <div key={i} className="h-44 bg-[#F2F0EC] rounded-lg animate-pulse" />
+          ))}
+        </div>
+      ) : orders.length === 0 ? (
+        <div className="bg-white border border-[#E5E2DC] rounded-lg py-20 px-6 text-center">
+          <div className="w-12 h-12 rounded-md bg-[#F2F0EC] flex items-center justify-center mx-auto mb-5 text-[#57534E]">
+            <Package className="h-5 w-5" />
+          </div>
+          <h2 className="text-lg font-medium text-[#171614] mb-1">
+            No orders yet
+          </h2>
+          <p className="text-sm text-[#78716C] mb-6">
+            When you place an order, it will appear here with tracking details.
+          </p>
+          <Link to="/explore" className="btn-primary">
+            Start shopping
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {orders.map((order) => (
-            <div key={order._id} className="bg-white rounded-lg border p-6">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 pb-4 border-b">
+            <article key={order._id} className="bg-white border border-[#E5E2DC] rounded-lg overflow-hidden">
+              {/* Order header */}
+              <div className="bg-[#FAF9F7] border-b border-[#E5E2DC] px-5 sm:px-6 py-4 grid grid-cols-2 sm:grid-cols-4 gap-4 items-center">
                 <div>
-                  <p className="text-sm text-gray-500">Order ID</p>
-                  <p className="font-semibold">{order._id.slice(-8).toUpperCase()}</p>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">
+                    Order ID
+                  </p>
+                  <p className="font-mono text-sm font-medium text-[#171614]">
+                    #{order._id.slice(-8).toUpperCase()}
+                  </p>
                 </div>
-                <div className="mt-2 md:mt-0">
-                  <p className="text-sm text-gray-500">Order Date</p>
-                  <p className="font-semibold">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">
+                    Date
+                  </p>
+                  <p className="text-sm text-[#171614]">
                     {new Date(order.createdAt).toLocaleDateString("en-US", {
                       year: "numeric",
-                      month: "long",
+                      month: "short",
                       day: "numeric",
                     })}
                   </p>
                 </div>
-                <div className="mt-2 md:mt-0">
-                  <p className="text-sm text-gray-500">Status</p>
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#78716C] mb-0.5">
+                    Status
+                  </p>
                   <span
-                    className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${
-                      order.status === "delivered"
-                        ? "bg-green-100 text-green-800"
-                        : order.status === "pending"
-                        ? "bg-yellow-100 text-yellow-800"
-                        : order.status === "cancelled"
-                        ? "bg-red-100 text-red-800"
-                        : "bg-blue-100 text-blue-800"
+                    className={`inline-block px-2 py-0.5 rounded-sm border text-[11px] font-medium capitalize ${
+                      statusStyles[order.status] || statusStyles.processing
                     }`}
                   >
-                    {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                    {order.status}
                   </span>
                 </div>
-                <div className="mt-2 md:mt-0">
-                  <p className="text-sm text-gray-500">Total</p>
-                  <p className="font-bold text-lg text-red-500">${order.totalPrice.toFixed(2)}</p>
+                <div className="sm:text-right">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">
+                    Total
+                  </p>
+                  <p className="font-mono text-sm font-semibold text-[#171614] tabular-nums">
+                    ${Number(order.totalPrice).toFixed(2)}
+                  </p>
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <h3 className="font-semibold mb-2">Order Items:</h3>
+              {/* Items */}
+              <div className="divide-y divide-[#F2F0EC] px-5 sm:px-6">
                 {order.items.map((item, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center gap-4 p-3 bg-gray-50 rounded-md"
-                  >
-                    <img
-                      src={item.image || "https://via.placeholder.com/100"}
-                      alt={item.name}
-                      className="w-16 h-16 object-contain bg-white rounded border"
-                    />
-                    <div className="flex-1">
-                      <p className="font-medium">{item.name}</p>
-                      <p className="text-sm text-gray-500">Quantity: {item.quantity}</p>
+                  <div key={index} className="py-4 flex items-center gap-4">
+                    <div className="w-14 h-14 bg-[#F2F0EC] border border-[#E5E2DC] rounded-md p-1.5 flex-shrink-0">
+                      <img
+                        src={item.image || "https://via.placeholder.com/100"}
+                        alt={item.name}
+                        className="w-full h-full object-contain"
+                      />
                     </div>
-                    <p className="font-semibold">${(item.price * item.quantity).toFixed(2)}</p>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-[#171614] truncate">
+                        {item.name}
+                      </p>
+                      <p className="text-xs text-[#78716C] tabular-nums">
+                        Qty {item.quantity} × ${Number(item.price).toFixed(2)}
+                      </p>
+                    </div>
+                    <p className="font-mono text-sm text-[#171614] tabular-nums">
+                      ${(item.price * item.quantity).toFixed(2)}
+                    </p>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-4 pt-4 border-t">
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <p className="text-gray-500 mb-1">Shipping Address</p>
-                    <p className="font-medium">
-                      {order.shippingAddress.fullName}
-                      <br />
-                      {order.shippingAddress.address}
-                      <br />
-                      {order.shippingAddress.city}, {order.shippingAddress.postalCode}
-                      <br />
-                      {order.shippingAddress.country}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500 mb-1">Payment Method</p>
-                    <p className="font-medium capitalize">{order.paymentMethod}</p>
-                    <p className="text-gray-500 mt-2 mb-1">Payment Status</p>
-                    <p className={`font-medium ${order.isPaid ? "text-green-600" : "text-yellow-600"}`}>
+              {/* Footer details */}
+              <div className="border-t border-[#E5E2DC] bg-[#FAF9F7]/50 px-5 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#57534E]">
+                <div>
+                  <p className="font-mono uppercase tracking-wider text-[10px] text-[#78716C] mb-1">
+                    Shipping address
+                  </p>
+                  <p className="leading-relaxed">
+                    {order.shippingAddress.fullName}, {order.shippingAddress.address},{" "}
+                    {order.shippingAddress.city} {order.shippingAddress.postalCode},{" "}
+                    {order.shippingAddress.country}
+                  </p>
+                </div>
+                <div className="sm:text-right">
+                  <p className="font-mono uppercase tracking-wider text-[10px] text-[#78716C] mb-1">
+                    Payment
+                  </p>
+                  <p className="capitalize">
+                    {order.paymentMethod} ·{" "}
+                    <span className={order.isPaid ? "text-[#166534] font-medium" : "text-[#92400E] font-medium"}>
                       {order.isPaid ? "Paid" : "Pending"}
-                    </p>
-                  </div>
+                    </span>
+                  </p>
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}
     </div>
   );
 }
-

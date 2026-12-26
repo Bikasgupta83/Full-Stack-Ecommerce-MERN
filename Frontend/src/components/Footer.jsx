@@ -1,104 +1,157 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FaFacebookF, FaTwitter, FaInstagram, FaLinkedinIn } from "react-icons/fa";
+import { ArrowRight } from "lucide-react";
+import { toast } from "react-toastify";
 
 function Footer() {
+  const [email, setEmail] = useState("");
+
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    toast.success("Subscribed. Check your inbox for 10% off your first order.");
+    setEmail("");
+  };
+
   return (
-    <footer className="bg-black text-white mt-12">
-      <div className="max-w-7xl mx-auto px-8 py-10 grid grid-cols-1 md:grid-cols-5 gap-8">
-        {/* Column 1: Exclusive */}
-        <div>
-          <h3 className="text-xl font-semibold mb-4">Exclusive</h3>
-          <div className="mb-2 font-medium">Subscribe</div>
-          <div className="text-sm mb-4">Get 10% off your first order</div>
-          <form className="flex items-center">
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="w-full px-4 py-2 rounded-l-md bg-transparent border border-gray-400 text-white placeholder-gray-400 focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="bg-transparent border border-gray-400 border-l-0 px-4 py-2 rounded-r-md flex items-center hover:bg-gray-900"
+    <footer className="bg-[#171614] text-[#FAF9F7] mt-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+          {/* Brand + Newsletter */}
+          <div className="lg:col-span-4 space-y-5">
+            <Link
+              to="/"
+              className="inline-flex items-baseline text-2xl font-bold tracking-tight text-[#FAF9F7]"
             >
-              <svg width="22" height="22" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 11h12M13 7l4 4-4 4" />
-              </svg>
-            </button>
-          </form>
-        </div>
-
-        {/* Column 2: Support */}
-        <div>
-          <h3 className="text-xl font-semibold mb-4">Support</h3>
-          <div className="text-sm mb-2">111 Bijoy sarani, Dhaka, DH 1515, Bangladesh.</div>
-          <div className="text-sm mb-2">exclusive@gmail.com</div>
-          <div className="text-sm">+88015-88888-9999</div>
-        </div>
-
-        {/* Column 3: Account */}
-        <div>
-          <h3 className="text-xl font-semibold mb-4">Account</h3>
-          <ul className="space-y-2 text-sm">
-            <li><Link to="/account" className="hover:text-red-500">My Account</Link></li>
-            <li><Link to="/login" className="hover:text-red-500">Login / Register</Link></li>
-            <li><Link to="/cart" className="hover:text-red-500">Cart</Link></li>
-            <li><Link to="/wishlist" className="hover:text-red-500">Wishlist</Link></li>
-            <li><Link to="/shop" className="hover:text-red-500">Shop</Link></li>
-          </ul>
-        </div>
-
-        {/* Column 4: Quick Link */}
-        <div>
-          <h3 className="text-xl font-semibold mb-4">Quick Link</h3>
-          <ul className="space-y-2 text-sm">
-            <li><Link to="/privacy" className="hover:text-red-500">Privacy Policy</Link></li>
-            <li><Link to="/terms" className="hover:text-red-500">Terms Of Use</Link></li>
-            <li><Link to="/faq" className="hover:text-red-500">FAQ</Link></li>
-            <li><Link to="/contact" className="hover:text-red-500">Contact</Link></li>
-          </ul>
-        </div>
-
-        {/* Column 5: Download App */}
-        <div>
-          <h3 className="text-xl font-semibold mb-4">Download App</h3>
-          <div className="text-sm mb-2">Save $3 with App New User Only</div>
-          <div className="flex items-center gap-2 mb-3">
-            <img
-              src="https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=https://yourapp.com"
-              alt="QR Code"
-              className="w-14 h-14 bg-white p-1 rounded"
-            />
-            <div className="flex flex-col gap-2">
-              <a href="https://play.google.com/store" target="_blank" rel="noopener noreferrer">
-                <img
-                  src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
-                  alt="Google Play"
-                  className="h-7"
+              Exclusive
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C2410C] ml-0.5 mb-0.5" />
+            </Link>
+            <p className="text-sm text-[#A8A29E] max-w-xs leading-relaxed">
+              Thoughtfully selected electronics, audio gear, and everyday tools — built for people who care about what they buy.
+            </p>
+            <form onSubmit={handleSubscribe} className="max-w-sm">
+              <label className="block text-xs uppercase tracking-wider text-[#A8A29E] mb-2">
+                Newsletter — 10% off first order
+              </label>
+              <div className="flex">
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="flex-1 bg-[#262420] border border-[#3A3732] border-r-0 rounded-l-md px-3.5 py-2.5 text-sm text-[#FAF9F7] placeholder:text-[#78716C] focus:outline-none focus:border-[#FAF9F7]/60"
                 />
-              </a>
-              <a href="https://www.apple.com/app-store/" target="_blank" rel="noopener noreferrer">
-                <img
-                  src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg"
-                  alt="App Store"
-                  className="h-7"
-                />
-              </a>
-            </div>
+                <button
+                  type="submit"
+                  aria-label="Subscribe"
+                  className="bg-[#FAF9F7] text-[#171614] px-4 py-2.5 rounded-r-md hover:bg-[#E5E2DC] transition-colors flex items-center justify-center"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </form>
           </div>
-          <div className="flex gap-4 mt-2">
-            <a href="#" aria-label="Facebook"><FaFacebookF size={20} /></a>
-            <a href="#" aria-label="Twitter"><FaTwitter size={20} /></a>
-            <a href="#" aria-label="Instagram"><FaInstagram size={20} /></a>
-            <a href="#" aria-label="LinkedIn"><FaLinkedinIn size={20} /></a>
+
+          {/* Shop */}
+          <div className="lg:col-span-2 lg:col-start-6">
+            <h3 className="text-xs font-medium uppercase tracking-wider text-[#A8A29E] mb-4">
+              Shop
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[#E5E2DC]">
+              <li>
+                <Link to="/explore" className="hover:text-white transition-colors">
+                  All products
+                </Link>
+              </li>
+              <li>
+                <Link to="/explore?category=phones" className="hover:text-white transition-colors">
+                  Phones
+                </Link>
+              </li>
+              <li>
+                <Link to="/explore?category=computers" className="hover:text-white transition-colors">
+                  Computers
+                </Link>
+              </li>
+              <li>
+                <Link to="/explore?category=headphones" className="hover:text-white transition-colors">
+                  Audio
+                </Link>
+              </li>
+              <li>
+                <Link to="/explore?category=gaming" className="hover:text-white transition-colors">
+                  Gaming
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Account */}
+          <div className="lg:col-span-2">
+            <h3 className="text-xs font-medium uppercase tracking-wider text-[#A8A29E] mb-4">
+              Account
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[#E5E2DC]">
+              <li>
+                <Link to="/login" className="hover:text-white transition-colors">
+                  Sign in
+                </Link>
+              </li>
+              <li>
+                <Link to="/signup" className="hover:text-white transition-colors">
+                  Create account
+                </Link>
+              </li>
+              <li>
+                <Link to="/orders" className="hover:text-white transition-colors">
+                  My orders
+                </Link>
+              </li>
+              <li>
+                <Link to="/wishlist" className="hover:text-white transition-colors">
+                  Wishlist
+                </Link>
+              </li>
+              <li>
+                <Link to="/cart" className="hover:text-white transition-colors">
+                  Shopping bag
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Company & Support */}
+          <div className="lg:col-span-3">
+            <h3 className="text-xs font-medium uppercase tracking-wider text-[#A8A29E] mb-4">
+              Support
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[#E5E2DC]">
+              <li>
+                <Link to="/about" className="hover:text-white transition-colors">
+                  About us
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="hover:text-white transition-colors">
+                  Contact &amp; help
+                </Link>
+              </li>
+              <li className="text-[#A8A29E] pt-1">support@exclusive-store.com</li>
+              <li className="text-[#A8A29E] font-mono text-xs">+1 (800) 555-0194</li>
+            </ul>
           </div>
         </div>
-      </div>
-      <div className="border-t border-gray-800 py-4 text-center text-sm text-gray-400 flex items-center justify-center gap-2">
-        <svg width="18" height="18" fill="none" stroke="gray" strokeWidth="2" className="inline-block mr-1" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M9 12l2 2 4-4" />
-        </svg>
-        Copyright Rimel 2022. All right reserved
+
+        {/* Bottom bar */}
+        <div className="border-t border-[#2E2C28] mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A8A29E]">
+          <p>&copy; {new Date().getFullYear()} Exclusive. All rights reserved.</p>
+          <div className="flex items-center gap-6">
+            <span>Free shipping over $140</span>
+            <span>30-day returns</span>
+            <span>1-year warranty</span>
+          </div>
+        </div>
       </div>
     </footer>
   );

@@ -1,91 +1,152 @@
-import { MdCall, MdEmail } from "react-icons/md";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Phone, Mail, MapPin, Send } from "lucide-react";
+import { toast } from "react-toastify";
 
-function Home() {
+export default function Contact() {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    message: "",
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    toast.success("Message received. Our support team will reply within 24 hours.");
+    setForm({ name: "", email: "", phone: "", message: "" });
+  };
+
   return (
-    <div className="bg-[#fafafa] min-h-screen flex flex-col">
-      {/* Breadcrumb */}
-      <div className="max-w-6xl mx-auto w-full px-4 pt-8 pb-2 text-sm text-gray-500">
-        Home / <span className="text-black font-medium">Contact</span>
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <div className="border-b border-[#E5E2DC] pb-6 mb-10">
+        <p className="text-xs text-[#78716C] mb-2">
+          <Link to="/" className="hover:text-[#171614]">Home</Link>
+          <span className="mx-1.5">/</span>
+          <span className="text-[#171614]">Contact</span>
+        </p>
+        <h1 className="text-3xl sm:text-4xl font-medium tracking-[-0.025em] text-[#171614]">
+          Get in touch
+        </h1>
+        <p className="text-sm sm:text-base text-[#57534E] mt-2 max-w-lg">
+          Questions about an order, product availability, or returns? Send us a note and we&apos;ll get back within one business day.
+        </p>
       </div>
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto w-full px-4 py-4 flex flex-col md:flex-row gap-8">
-        {/* Left: Contact Info */}
-        <div className="bg-white rounded-lg shadow-none p-6 flex-1 max-w-md min-h-[320px]"> {/* Increased height */}
-          {/* Call */}
-          <div className="flex items-start gap-3 mt-3 mb-6">
-            <div className="bg-red-100 rounded-full p-2">
-              <MdCall size={24} className="text-red-500" />
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left: Direct channels */}
+        <aside className="lg:col-span-4 bg-white border border-[#E5E2DC] rounded-lg divide-y divide-[#E5E2DC]">
+          <div className="p-6 flex items-start gap-3.5">
+            <div className="w-9 h-9 rounded-md bg-[#F2F0EC] flex items-center justify-center text-[#171614] flex-shrink-0">
+              <Phone className="h-4 w-4" strokeWidth={1.6} />
             </div>
             <div>
-              <div className="font-semibold mb-1">Call To Us</div>
-              <div className="text-sm text-gray-600 mb-1">
-                We are available 24/7, 7 days a week.
-              </div>
-              <div className="text-sm text-gray-800">Phone: +8801611112222</div>
+              <h2 className="text-sm font-semibold text-[#171614] mb-1">Phone</h2>
+              <p className="text-xs text-[#78716C] mb-2">Mon–Sun, 9am–8pm EST</p>
+              <p className="font-mono text-sm text-[#171614]">+1 (800) 555-0194</p>
             </div>
           </div>
-          <hr className="my-4" />
-          <br />
-          {/* Write */}
-          <div className="flex items-start gap-3">
-            <div className="bg-red-100 rounded-full p-2">
-              <MdEmail size={24} className="text-red-500" />
+
+          <div className="p-6 flex items-start gap-3.5">
+            <div className="w-9 h-9 rounded-md bg-[#F2F0EC] flex items-center justify-center text-[#171614] flex-shrink-0">
+              <Mail className="h-4 w-4" strokeWidth={1.6} />
             </div>
             <div>
-              <div className="font-semibold mb-1">Write To Us</div>
-              <div className="text-sm text-gray-600 mb-1">
-                Fill out our form and we will contact you within 24 hours.
-              </div>
-              <div className="text-sm text-gray-800">
-                Emails: customer@exclusive.com
+              <h2 className="text-sm font-semibold text-[#171614] mb-1">Email</h2>
+              <p className="text-xs text-[#78716C] mb-2">Replies within 24 hours</p>
+              <p className="text-sm text-[#171614]">support@exclusive-store.com</p>
+              <p className="text-sm text-[#57534E]">orders@exclusive-store.com</p>
+            </div>
+          </div>
+
+          <div className="p-6 flex items-start gap-3.5">
+            <div className="w-9 h-9 rounded-md bg-[#F2F0EC] flex items-center justify-center text-[#171614] flex-shrink-0">
+              <MapPin className="h-4 w-4" strokeWidth={1.6} />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-[#171614] mb-1">Studio</h2>
+              <p className="text-sm text-[#57534E] leading-relaxed">
+                742 Market Street, Suite 400
                 <br />
-                Emails: support@exclusive.com
-              </div>
+                San Francisco, CA 94103
+              </p>
             </div>
           </div>
-        </div>
-        {/* Right: Contact Form */}
-        <form className="bg-white rounded-lg shadow-none p-6 flex-[2] flex flex-col gap-4 min-h-[320px]"> {/* Increased height */}
-          <div className="flex flex-col mt-4 md:flex-row gap-4">
+        </aside>
+
+        {/* Right: Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="lg:col-span-8 bg-white border border-[#E5E2DC] rounded-lg p-6 sm:p-8 space-y-5"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="contact-name" className="field-label">
+                Name *
+              </label>
+              <input
+                id="contact-name"
+                type="text"
+                required
+                placeholder="Your full name"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="input-field py-2.5"
+              />
+            </div>
+            <div>
+              <label htmlFor="contact-email" className="field-label">
+                Email *
+              </label>
+              <input
+                id="contact-email"
+                type="email"
+                required
+                placeholder="you@example.com"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className="input-field py-2.5"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="contact-phone" className="field-label">
+              Phone (optional)
+            </label>
             <input
-              type="text"
-              placeholder="Your Name *"
-              className="border border-gray-300 rounded-md px-4 py-2 w-full focus:outline-none focus:border-red-500"
-              required
-            />
-            <input
-              type="email"
-              placeholder="Your Email *"
-              className="border border-gray-300 rounded-md px-4 py-2 w-full focus:outline-none focus:border-red-500"
-              required
-            />
-            <input
-              type="text"
-              placeholder="Your Phone *"
-              className="border border-gray-300 rounded-md px-4 py-2 w-full focus:outline-none focus:border-red-500"
-              required
+              id="contact-phone"
+              type="tel"
+              placeholder="+1 415 555 0198"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              className="input-field py-2.5"
             />
           </div>
-          <textarea
-            placeholder="Your Message"
-            rows={5}
-            className="border border-gray-300 rounded-md px-4 py-2 w-full focus:outline-none focus:border-red-500 resize-none"
-            required
-          />
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              className="bg-red-500 text-white rounded-md px-8 py-2 font-semibold hover:bg-red-600 transition"
-            >
-              Send Message
+
+          <div>
+            <label htmlFor="contact-message" className="field-label">
+              Message *
+            </label>
+            <textarea
+              id="contact-message"
+              required
+              rows={5}
+              placeholder="Tell us how we can help..."
+              value={form.message}
+              onChange={(e) => setForm({ ...form, message: e.target.value })}
+              className="input-field py-2.5 resize-none"
+            />
+          </div>
+
+          <div className="flex justify-end pt-1">
+            <button type="submit" className="btn-primary px-6 py-2.5">
+              <Send className="h-3.5 w-3.5" />
+              Send message
             </button>
           </div>
         </form>
-      </main>
-      {/* Footer */}
-      {/* <Footer /> */}
+      </div>
     </div>
   );
 }
-export default Home;
-

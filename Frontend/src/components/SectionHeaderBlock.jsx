@@ -1,11 +1,17 @@
-export default function SectionHeaderBlock({ label, title }) {
+export default function SectionHeaderBlock({ label, title, className = "" }) {
   return (
-    <div className="mb-6">
-      <div className="flex items-center gap-2 mb-1">
-        <span className="w-4 h-6 bg-red-500 rounded-md" />
-        <span className="text-red-500 font-semibold text-lg">{label}</span>
-      </div>
-      <h2 className="text-2xl md:text-3xl font-bold text-gray-900">{title}</h2>
+    <div className={className}>
+      {label && (
+        <div className="flex items-center gap-2.5 mb-2">
+          <span className="h-px w-5 bg-[#C2410C]" />
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#78716C]">
+            {label}
+          </span>
+        </div>
+      )}
+      <h2 className="text-2xl sm:text-3xl font-medium text-[#171614] tracking-[-0.025em]">
+        {title}
+      </h2>
     </div>
   );
 }

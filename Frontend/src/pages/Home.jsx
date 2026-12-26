@@ -1,13 +1,19 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import DiscountBar from "../components/DiscountBar";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Truck,
+  Headphones,
+  ShieldCheck,
+} from "lucide-react";
 import CountdownTimer from "../components/CountdownTimer";
 import CategoryCard from "../components/CategoryCard";
 import PromoBanner from "../components/PromoBanner";
 import ProductCard from "../components/ProductCard";
 import HeroSection from "../components/HeroSection";
 import SectionHeaderBlock from "../components/SectionHeaderBlock";
-import { MdLocalShipping, MdHeadsetMic, MdCheckCircle } from "react-icons/md";
 import { productAPI, categoryAPI } from "../services/api";
 import { toast } from "react-toastify";
 
@@ -26,23 +32,18 @@ export default function Home() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      // Fetch categories
-      const categoriesRes = await categoryAPI.getCategories();
+      const [categoriesRes, flashRes, bestRes, exploreRes] = await Promise.all([
+        categoryAPI.getCategories(),
+        productAPI.getProducts({ limit: 8, sortBy: "discount", sortOrder: "desc" }),
+        productAPI.getProducts({ limit: 4, sortBy: "rating", sortOrder: "desc" }),
+        productAPI.getProducts({ limit: 8 }),
+      ]);
+
       setCategories(categoriesRes.data.categories);
-
-      // Fetch products with discount (flash deals)
-      const flashRes = await productAPI.getProducts({ limit: 8, sortBy: "discount", sortOrder: "desc" });
-      setFlashDeals(flashRes.data.products.filter(p => p.discount > 0));
-
-      // Fetch best selling (by rating)
-      const bestRes = await productAPI.getProducts({ limit: 4, sortBy: "rating", sortOrder: "desc" });
+      setFlashDeals(flashRes.data.products.filter((p) => p.discount > 0));
       setBestSelling(bestRes.data.products);
-
-      // Fetch explore products
-      const exploreRes = await productAPI.getProducts({ limit: 8 });
       setExploreProducts(exploreRes.data.products);
 
-      // Get first product as new arrival
       if (exploreRes.data.products.length > 0) {
         const tall = exploreRes.data.products[0];
         const smalls = exploreRes.data.products.slice(1, 4);
@@ -58,87 +59,102 @@ export default function Home() {
   const scrollFlash = (dir) => {
     const el = document.getElementById("flash-scroll");
     if (el) {
-      el.scrollBy({ left: dir * 300, behavior: "smooth" });
+      el.scrollBy({ left: dir * 320, behavior: "smooth" });
     }
   };
 
   if (loading) {
     return (
-      <div className="bg-[#fafafa] min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="hidden lg:block lg:col-span-3 h-[480px] bg-[#F2F0EC] rounded-lg animate-pulse" />
+          <div className="lg:col-span-9 h-[420px] lg:h-[480px] bg-[#E5E2DC] rounded-lg animate-pulse" />
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="space-y-3">
+              <div className="aspect-square bg-[#F2F0EC] rounded-lg animate-pulse" />
+              <div className="h-4 w-3/4 bg-[#E5E2DC] rounded animate-pulse" />
+              <div className="h-4 w-1/3 bg-[#E5E2DC] rounded animate-pulse" />
+            </div>
+          ))}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-[#fafafa]">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-4">
-        {/* HERO SECTION */}
-        <HeroSection />
+    <div className="bg-[#FAF9F7]">
+      {/* HERO */}
+      <HeroSection />
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-20 mt-16 sm:mt-20">
         {/* FLASH SALES */}
         {flashDeals.length > 0 && (
-          <section className="mt-6 sm:mt-8 lg:mt-10">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 sm:mb-6 gap-4">
-              <SectionHeaderBlock label="Today's" title="Flash Sales" />
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-6 w-full sm:w-auto">
+          <section>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 pb-5 border-b border-[#E5E2DC]">
+              <SectionHeaderBlock label="Limited Time" title="Flash Sales" />
+              <div className="flex flex-wrap items-center gap-4">
                 <CountdownTimer minutes={180} />
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
-                    className="p-2 rounded-full border hover:bg-gray-100 transition-colors"
-                    aria-label="Scroll Left"
+                    type="button"
+                    aria-label="Scroll left"
                     onClick={() => scrollFlash(-1)}
+                    className="w-9 h-9 rounded-md bg-white border border-[#E5E2DC] flex items-center justify-center text-[#171614] hover:border-[#171614] transition-colors"
                   >
-                    <svg width="18" height="18" className="sm:w-5 sm:h-5" fill="none">
-                      <path d="M12 16l-4-4 4-4" stroke="#333" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
+                    <ChevronLeft className="h-4 w-4" />
                   </button>
                   <button
-                    className="p-2 rounded-full border hover:bg-gray-100 transition-colors"
-                    aria-label="Scroll Right"
+                    type="button"
+                    aria-label="Scroll right"
                     onClick={() => scrollFlash(1)}
+                    className="w-9 h-9 rounded-md bg-white border border-[#E5E2DC] flex items-center justify-center text-[#171614] hover:border-[#171614] transition-colors"
                   >
-                    <svg width="18" height="18" className="sm:w-5 sm:h-5" fill="none">
-                      <path d="M8 8l4 4-4 4" stroke="#333" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
+                    <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
               </div>
             </div>
-            <div className="relative">
-              <div
-                id="flash-scroll"
-                className="flex gap-3 sm:gap-4 transition-all duration-300 overflow-x-auto scrollbar-hide pb-2"
-                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-              >
-                {flashDeals.map((p) => (
-                  <Link key={p._id} to={`/product/${p._id}`} className="flex-shrink-0">
-                    <ProductCard product={p} />
-                  </Link>
-                ))}
-              </div>
-              <div className="flex justify-center mt-4 sm:mt-6">
+
+            <div
+              id="flash-scroll"
+              className="flex gap-4 sm:gap-5 overflow-x-auto scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x"
+            >
+              {flashDeals.map((p) => (
                 <Link
-                  to="/explore"
-                  className="px-6 sm:px-8 py-2.5 sm:py-3 rounded-md bg-red-500 text-white font-semibold text-sm sm:text-base lg:text-lg hover:bg-red-600 transition"
+                  key={p._id}
+                  to={`/product/${p._id}`}
+                  className="flex-shrink-0 w-[230px] sm:w-[260px] lg:w-[calc(25%-15px)] snap-start"
                 >
-                  View All Products
+                  <ProductCard product={p} />
                 </Link>
-              </div>
+              ))}
             </div>
           </section>
         )}
 
         {/* BROWSE BY CATEGORY */}
         {categories.length > 0 && (
-          <section className="mt-8 sm:mt-10 lg:mt-12">
-            <SectionHeaderBlock label="Categories" title="Browse by Categories" />
+          <section>
+            <div className="flex items-end justify-between gap-4 mb-7 pb-5 border-b border-[#E5E2DC]">
+              <SectionHeaderBlock label="Departments" title="Browse by Category" />
+              <Link
+                to="/explore"
+                className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-[#57534E] hover:text-[#171614] transition-colors"
+              >
+                View catalog
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
               {categories.map((c) => (
-                <CategoryCard key={c._id} label={c.name} icon={c.icon} to={`/explore?category=${c.slug}`} />
+                <CategoryCard
+                  key={c._id}
+                  label={c.name}
+                  icon={c.icon}
+                  to={`/explore?category=${c.slug}`}
+                />
               ))}
             </div>
           </section>
@@ -146,11 +162,20 @@ export default function Home() {
 
         {/* BEST SELLING */}
         {bestSelling.length > 0 && (
-          <section className="mt-8 sm:mt-10 lg:mt-12">
-            <SectionHeaderBlock label="This Month" title="Best Selling Products" />
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          <section>
+            <div className="flex items-end justify-between gap-4 mb-7 pb-5 border-b border-[#E5E2DC]">
+              <SectionHeaderBlock label="This Month" title="Best Sellers" />
+              <Link
+                to="/explore"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#57534E] hover:text-[#171614] transition-colors whitespace-nowrap"
+              >
+                Shop all
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
               {bestSelling.map((p) => (
-                <Link key={p._id} to={`/product/${p._id}`}>
+                <Link key={p._id} to={`/product/${p._id}`} className="block h-full">
                   <ProductCard product={p} />
                 </Link>
               ))}
@@ -158,118 +183,162 @@ export default function Home() {
           </section>
         )}
 
-        {/* BIG PROMO BANNER */}
-        <section className="mt-8 sm:mt-10 lg:mt-12">
+        {/* PROMO BANNER */}
+        <section>
           <PromoBanner />
         </section>
 
-        {/* EXPLORE PRODUCTS */}
+        {/* EXPLORE OUR PRODUCTS */}
         {exploreProducts.length > 0 && (
-          <section className="mt-8 sm:mt-10 lg:mt-12">
-            <SectionHeaderBlock label="Our Products" title="Explore Our Products" />
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          <section>
+            <div className="flex items-end justify-between gap-4 mb-7 pb-5 border-b border-[#E5E2DC]">
+              <SectionHeaderBlock label="Full Catalog" title="Explore Products" />
+              <Link
+                to="/explore"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#57534E] hover:text-[#171614] transition-colors whitespace-nowrap"
+              >
+                See all
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
               {exploreProducts.map((p) => (
-                <Link key={p._id} to={`/product/${p._id}`}>
+                <Link key={p._id} to={`/product/${p._id}`} className="block h-full">
                   <ProductCard product={p} />
                 </Link>
               ))}
             </div>
+            <div className="flex justify-center mt-10">
+              <Link to="/explore" className="btn-primary px-8 py-3">
+                View all products
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </section>
         )}
 
-        {/* NEW ARRIVAL */}
+        {/* NEW ARRIVAL BENTO */}
         {newArrival && (
-          <section className="mt-8 sm:mt-10 lg:mt-12">
-            <SectionHeaderBlock label="Featured" title="New Arrival" />
-            <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 lg:gap-6">
-              {/* Left: Tall Card */}
-              <div className="flex-1 rounded-xl overflow-hidden bg-black relative group">
-                <div className="aspect-[4/5] sm:aspect-[3/4] lg:aspect-[2/3] xl:min-h-[500px]">
-                  <img
-                    src={newArrival.tall.images?.[0] || newArrival.tall.image || "https://via.placeholder.com/400"}
-                    alt={newArrival.tall.name}
-                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/20"></div>
+          <section>
+            <div className="mb-7 pb-5 border-b border-[#E5E2DC]">
+              <SectionHeaderBlock label="Featured" title="New Arrivals" />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+              {/* Feature Left */}
+              <Link
+                to={`/product/${newArrival.tall._id}`}
+                className="lg:col-span-6 relative rounded-lg overflow-hidden bg-[#171614] group min-h-[380px] sm:min-h-[480px] flex"
+              >
+                <img
+                  src={
+                    newArrival.tall.images?.[0] ||
+                    newArrival.tall.image ||
+                    "https://via.placeholder.com/600"
+                  }
+                  alt={newArrival.tall.name}
+                  className="absolute inset-0 w-full h-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#171614]/92 via-[#171614]/35 to-transparent" />
+                <div className="relative z-10 mt-auto p-7 sm:p-9 text-[#FAF9F7] max-w-md">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D6D3D1] mb-2">
+                    In Focus
+                  </p>
+                  <h3 className="text-2xl sm:text-3xl font-medium tracking-tight mb-2 line-clamp-2">
+                    {newArrival.tall.name}
+                  </h3>
+                  <p className="text-sm text-[#D6D3D1] line-clamp-2 mb-5 leading-relaxed">
+                    {newArrival.tall.description}
+                  </p>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-medium border-b border-[#FAF9F7]/60 pb-0.5 group-hover:border-[#FAF9F7] transition-colors">
+                    Shop item
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
                 </div>
-                <div className="absolute bottom-0 left-0 right-0 z-10 p-6 sm:p-8 text-white">
-                  <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-2 sm:mb-3 line-clamp-2">{newArrival.tall.name}</h3>
-                  <p className="text-sm sm:text-base mb-3 sm:mb-4 line-clamp-2 opacity-90 leading-relaxed">{newArrival.tall.description}</p>
-                  <Link
-                    to={`/product/${newArrival.tall._id}`}
-                    className="inline-flex items-center justify-center px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg bg-white text-gray-900 font-bold text-sm sm:text-base hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
-                  >
-                    Shop Now
-                  </Link>
-                </div>
-              </div>
-              
-              {/* Right: 3 Cards stacked */}
-              <div className="flex flex-col flex-1 gap-4 sm:gap-5">
+              </Link>
+
+              {/* Stacked Right */}
+              <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 {newArrival.smalls.map((p, idx) => (
-                  <div
+                  <Link
                     key={p._id}
-                    className="flex-1 rounded-xl overflow-hidden bg-black relative group min-h-[180px] sm:min-h-[200px] lg:min-h-[220px]"
+                    to={`/product/${p._id}`}
+                    className={`relative rounded-lg overflow-hidden bg-[#171614] group min-h-[220px] flex ${
+                      idx === 0 ? "sm:col-span-2 sm:min-h-[240px]" : ""
+                    }`}
                   >
                     <img
                       src={p.images?.[0] || p.image || "https://via.placeholder.com/400"}
                       alt={p.name}
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="absolute inset-0 w-full h-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-[1.03]"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/20"></div>
-                    <div className="absolute bottom-0 left-0 right-0 z-10 p-4 sm:p-5 lg:p-6 text-white">
-                      <h4 className="font-bold text-base sm:text-lg lg:text-xl mb-1.5 sm:mb-2 line-clamp-1">{p.name}</h4>
-                      <p className="text-xs sm:text-sm mb-2 sm:mb-3 line-clamp-2 opacity-90 leading-relaxed">{p.description}</p>
-                      <Link
-                        to={`/product/${p._id}`}
-                        className="inline-flex items-center justify-center px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg bg-white text-gray-900 font-bold text-xs sm:text-sm hover:bg-gray-100 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
-                      >
-                        Shop Now
-                      </Link>
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#171614]/92 via-[#171614]/35 to-transparent" />
+                    <div className="relative z-10 mt-auto p-5 sm:p-6 text-[#FAF9F7] max-w-sm">
+                      <h4 className="text-lg font-medium tracking-tight mb-1 line-clamp-1">
+                        {p.name}
+                      </h4>
+                      <p className="text-xs sm:text-sm text-[#D6D3D1] line-clamp-1 mb-3">
+                        {p.description}
+                      </p>
+                      <span className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wider text-[#FAF9F7] border-b border-[#FAF9F7]/50 pb-0.5 group-hover:border-[#FAF9F7] transition-colors">
+                        Explore
+                        <ArrowRight className="h-3 w-3" />
+                      </span>
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </div>
           </section>
         )}
 
-        {/* SERVICE FEATURES */}
-        <section className="mt-12 sm:mt-16 mb-0 relative bg-white border-t border-b border-neutral py-8 sm:py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 lg:gap-12">
-              {/* Feature 1 */}
-              <div className="flex flex-col items-center text-center px-4">
-                <div className="rounded-full bg-white border-2 border-neutral p-4 sm:p-5 mb-4 sm:mb-5 w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center shadow-sm hover:shadow-md transition-shadow">
-                  <MdLocalShipping size={28} className="sm:w-8 sm:h-8 text-primary-dark" />
-                </div>
-                <h3 className="font-bold text-base sm:text-lg mb-2 text-gray-900">FREE AND FAST DELIVERY</h3>
-                <p className="text-gray-500 text-sm sm:text-base max-w-xs mx-auto leading-relaxed">Free delivery for all orders over $140</p>
+        {/* SERVICE GUARANTEES */}
+        <section className="border-t border-b border-[#E5E2DC] py-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 md:divide-x divide-[#E5E2DC]">
+            <div className="flex items-start gap-4 md:pr-8">
+              <div className="w-10 h-10 rounded-md bg-[#F2F0EC] flex items-center justify-center text-[#171614] flex-shrink-0">
+                <Truck className="h-5 w-5" strokeWidth={1.6} />
               </div>
-              
-              {/* Feature 2 */}
-              <div className="flex flex-col items-center text-center px-4">
-                <div className="rounded-full bg-white border-2 border-neutral p-4 sm:p-5 mb-4 sm:mb-5 w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center shadow-sm hover:shadow-md transition-shadow">
-                  <MdHeadsetMic size={28} className="sm:w-8 sm:h-8 text-primary-dark" />
-                </div>
-                <h3 className="font-bold text-base sm:text-lg mb-2 text-gray-900">24/7 CUSTOMER SERVICE</h3>
-                <p className="text-gray-500 text-sm sm:text-base max-w-xs mx-auto leading-relaxed">Friendly 24/7 customer support</p>
+              <div>
+                <h3 className="text-sm font-semibold text-[#171614] mb-1">
+                  Free Express Delivery
+                </h3>
+                <p className="text-sm text-[#57534E] leading-relaxed">
+                  Complimentary shipping on all orders over $140, dispatched within 24 hours.
+                </p>
               </div>
-              
-              {/* Feature 3 */}
-              <div className="flex flex-col items-center text-center px-4">
-                <div className="rounded-full bg-white border-2 border-neutral p-4 sm:p-5 mb-4 sm:mb-5 w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center shadow-sm hover:shadow-md transition-shadow">
-                  <MdCheckCircle size={28} className="sm:w-8 sm:h-8 text-primary-dark" />
-                </div>
-                <h3 className="font-bold text-base sm:text-lg mb-2 text-gray-900">MONEY BACK GUARANTEE</h3>
-                <p className="text-gray-500 text-sm sm:text-base max-w-xs mx-auto leading-relaxed">We return money within 30 days</p>
+            </div>
+
+            <div className="flex items-start gap-4 md:px-8">
+              <div className="w-10 h-10 rounded-md bg-[#F2F0EC] flex items-center justify-center text-[#171614] flex-shrink-0">
+                <Headphones className="h-5 w-5" strokeWidth={1.6} />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-[#171614] mb-1">
+                  Dedicated Support
+                </h3>
+                <p className="text-sm text-[#57534E] leading-relaxed">
+                  Direct email and phone support from specialists who know every item we sell.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4 md:pl-8">
+              <div className="w-10 h-10 rounded-md bg-[#F2F0EC] flex items-center justify-center text-[#171614] flex-shrink-0">
+                <ShieldCheck className="h-5 w-5" strokeWidth={1.6} />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-[#171614] mb-1">
+                  30-Day Returns &amp; Warranty
+                </h3>
+                <p className="text-sm text-[#57534E] leading-relaxed">
+                  Hassle-free returns within 30 days plus a standard 1-year hardware warranty.
+                </p>
               </div>
             </div>
           </div>
         </section>
-
-        <div className="h-10" />
-      </main>
+      </div>
     </div>
   );
 }

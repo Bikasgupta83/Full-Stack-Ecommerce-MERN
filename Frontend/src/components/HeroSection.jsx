@@ -1,147 +1,121 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, Sparkles, ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { categoryAPI } from "../services/api";
-import { toast } from "react-toastify";
-import { 
-  Smartphone, 
-  Laptop, 
-  Watch, 
-  Camera, 
-  Headphones, 
-  Gamepad2,
-  Package,
-  Shirt,
-  Home,
-  Heart,
-  Dumbbell,
-  Baby,
-  ShoppingBag,
-  Sparkles as SparklesIcon
-} from "lucide-react";
-
-const iconMap = {
-  'Phones': Smartphone,
-  'Computers': Laptop,
-  'SmartWatch': Watch,
-  'Camera': Camera,
-  'Headphones': Headphones,
-  'Gaming': Gamepad2,
-  'Woman\'s Fashion': Shirt,
-  'Men\'s Fashion': Shirt,
-  'Electronics': Smartphone,
-  'Home & Lifestyle': Home,
-  'Medicine': Heart,
-  'Sports & Outdoor': Dumbbell,
-  'Baby\'s & Toys': Baby,
-  'Groceries & Pets': ShoppingBag,
-  'Health & Beauty': SparklesIcon,
-};
+import { CategoryIcon } from "../utils/categoryIcons";
 
 export default function HeroSection() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await categoryAPI.getCategories();
+        setCategories(response.data.categories.slice(0, 8));
+      } catch (error) {
+        console.error("Failed to load categories:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchCategories();
   }, []);
 
-  const fetchCategories = async () => {
-    try {
-      const response = await categoryAPI.getCategories();
-      setCategories(response.data.categories.slice(0, 9));
-    } catch (error) {
-      toast.error("Failed to load categories");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <section className="w-full max-w-7xl mx-auto mt-4 sm:mt-6 px-4 sm:px-0">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
-        {/* Left Categories */}
-        <div className="lg:col-span-3 bg-white rounded-lg border border-neutral p-4 sm:p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <h3 className="font-bold text-base sm:text-lg text-gray-800">Shop by Category</h3>
-          </div>
-        {loading ? (
-          <div className="space-y-3">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-8 bg-neutral animate-pulse rounded" />
-            ))}
-          </div>
-        ) : (
-          <ul className="space-y-2 sm:space-y-3">
-            {categories.map((category) => {
-              const IconComponent = iconMap[category.name] || Package;
-              return (
-                <li key={category._id}>
-                  <Link
-                    to={`/explore?category=${category.slug}`}
-                    className="flex justify-between items-center text-gray-700 font-medium py-2 px-3 rounded-lg hover:bg-primary-light hover:text-primary-dark transition-all duration-200 group text-sm sm:text-base"
-                  >
-                    <div className="flex items-center gap-2">
-                      <IconComponent className="h-3 w-3 sm:h-4 sm:w-4 text-neutral group-hover:text-primary-dark transition-colors flex-shrink-0" />
-                      <span className="truncate">{category.name}</span>
-                    </div>
-                    <ChevronRight 
-                      size={14}
-                      className="h-3 w-3 sm:h-4 sm:w-4 text-neutral group-hover:text-primary-dark transition-colors flex-shrink-0" 
-                    />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        </div>
-
-        {/* Right Hero Banner */}
-        <div className="lg:col-span-9 relative rounded-xl overflow-hidden shadow-lg">
-          <div 
-            className="relative h-[300px] sm:h-[400px] md:h-[450px] lg:h-[500px] bg-cover bg-center"
-            style={{
-              backgroundImage: `url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&h=600&fit=crop&q=80')`
-            }}
-          >
-            {/* Dark overlay for text visibility */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/30"></div>
-            
-            {/* Content */}
-            <div className="relative h-full flex items-center p-4 sm:p-6 md:p-8 lg:p-12">
-              <div className="text-white max-w-xl">
-                <div className="flex items-center gap-2 mb-3 sm:mb-4">
-                  <div className="w-0.5 sm:w-1 h-8 sm:h-12 bg-white rounded-full"></div>
-                  <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-white/90">
-                    New Collection
-                  </span>
-                </div>
-                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-3 sm:mb-4 leading-tight">
-                  Discover Amazing Products
-                </h1>
-                <p className="text-sm sm:text-base md:text-lg lg:text-xl mb-4 sm:mb-6 lg:mb-8 text-white/90 leading-relaxed">
-                  Shop the latest technology and lifestyle products with exclusive deals and fast delivery
-                </p>
-                <Link
-                  to="/explore"
-                  className="inline-flex items-center gap-2 bg-white text-gray-900 px-6 sm:px-8 lg:px-10 py-2.5 sm:py-3 lg:py-4 rounded-lg font-bold text-sm sm:text-base lg:text-lg hover:bg-gray-100 transition-all duration-300 shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 hover:scale-105 border-2 sm:border-4 border-white/30 backdrop-blur-sm"
-                  style={{ 
-                    boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.2)'
-                  }}
-                >
-                  Shop Now
-                  <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
-                </Link>
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Left: Category index rail */}
+        <aside className="hidden lg:flex lg:col-span-3 flex-col justify-between bg-white border border-[#E5E2DC] rounded-lg p-5">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[#78716C] mb-3 px-2">
+              Departments
+            </p>
+            {loading ? (
+              <div className="space-y-2 px-2">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="h-9 bg-[#F2F0EC] rounded animate-pulse" />
+                ))}
               </div>
-            </div>
+            ) : (
+              <ul className="divide-y divide-[#F2F0EC]">
+                {categories.map((category) => (
+                  <li key={category._id}>
+                    <Link
+                      to={`/explore?category=${category.slug}`}
+                      className="flex items-center justify-between py-2.5 px-2 text-sm text-[#171614] hover:bg-[#FAF9F7] rounded-md transition-colors group"
+                    >
+                      <span className="flex items-center gap-3 min-w-0">
+                        <CategoryIcon
+                          name={category.name}
+                          icon={category.icon}
+                          className="h-4 w-4 text-[#78716C] group-hover:text-[#171614] transition-colors flex-shrink-0"
+                        />
+                        <span className="truncate font-medium text-[13.5px]">
+                          {category.name}
+                        </span>
+                      </span>
+                      <ChevronRight className="h-3.5 w-3.5 text-[#A8A29E] group-hover:text-[#171614] group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
-          {/* Carousel Dots */}
-          <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex space-x-2 z-10">
-            <span className="w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-white shadow-lg"></span>
-            <span className="w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-white/50 shadow-lg"></span>
-            <span className="w-2 h-2 sm:w-3 sm:h-3 rounded-full bg-white/50 shadow-lg"></span>
+          <Link
+            to="/explore"
+            className="mt-4 pt-4 border-t border-[#E5E2DC] px-2 flex items-center justify-between text-xs font-medium uppercase tracking-wider text-[#57534E] hover:text-[#171614] transition-colors"
+          >
+            <span>Browse all departments</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </aside>
+
+        {/* Right: Editorial hero frame */}
+        <div className="lg:col-span-9 relative rounded-lg overflow-hidden bg-[#171614] min-h-[380px] sm:min-h-[440px] lg:min-h-[480px] flex">
+          <img
+            src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1600&q=85&auto=format&fit=crop"
+            alt="Curated modern electronics"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-70"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#171614]/92 via-[#171614]/65 to-[#171614]/20" />
+
+          <div className="relative z-10 flex flex-col justify-between p-7 sm:p-10 lg:p-14 w-full max-w-2xl">
+            <div className="flex items-center gap-3">
+              <span className="h-px w-8 bg-[#C2410C]" />
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#FAF9F7]/80">
+                2026 Essentials Collection
+              </span>
+            </div>
+
+            <div className="my-8 sm:my-10">
+              <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-medium text-[#FAF9F7] leading-[1.06] tracking-[-0.03em]">
+                Everyday hardware,{" "}
+                <span className="font-serif italic font-normal text-[#F2E9E1]">
+                  chosen well.
+                </span>
+              </h1>
+              <p className="mt-5 text-sm sm:text-base text-[#E5E2DC] max-w-md leading-relaxed">
+                Phones, studio audio, cameras, and desk setups curated for build quality and lasting utility — shipped fast with a 30-day return guarantee.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/explore"
+                className="inline-flex items-center gap-2 bg-[#FAF9F7] text-[#171614] px-6 py-3 rounded-md text-sm font-medium hover:bg-[#E5E2DC] transition-colors"
+              >
+                Shop collection
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/explore?category=headphones"
+                className="inline-flex items-center gap-2 bg-transparent text-[#FAF9F7] border border-[#FAF9F7]/30 px-5 py-3 rounded-md text-sm font-medium hover:bg-[#FAF9F7]/10 transition-colors"
+              >
+                Explore audio
+              </Link>
+            </div>
           </div>
         </div>
       </div>

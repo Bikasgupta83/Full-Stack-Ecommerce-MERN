@@ -4,7 +4,7 @@ function pad(n) {
   return n.toString().padStart(2, "0");
 }
 
-export default function CountdownTimer({ minutes }) {
+export default function CountdownTimer({ minutes = 180, dark = false }) {
   const [time, setTime] = useState(minutes * 60);
 
   useEffect(() => {
@@ -14,29 +14,39 @@ export default function CountdownTimer({ minutes }) {
     return () => clearInterval(interval);
   }, []);
 
-  const days = Math.floor(time / 86400);
-  const hours = Math.floor((time % 86400) / 3600);
+  const hours = Math.floor(time / 3600);
   const mins = Math.floor((time % 3600) / 60);
   const secs = time % 60;
 
+  const boxClass = dark
+    ? "bg-[#262420] border border-[#3A3732] text-[#FAF9F7]"
+    : "bg-white border border-[#E5E2DC] text-[#171614]";
+
+  const labelClass = dark ? "text-[#A8A29E]" : "text-[#78716C]";
+
+  const segments = [
+    { value: pad(hours), label: "hrs" },
+    { value: pad(mins), label: "min" },
+    { value: pad(secs), label: "sec" },
+  ];
+
   return (
-    <div className="flex items-center gap-4 text-center">
-      <div>
-        <div className="text-2xl font-bold text-gray-900">{pad(days)}</div>
-        <div className="text-xs text-gray-500">Days</div>
-      </div>
-      <div>
-        <div className="text-2xl font-bold text-gray-900">{pad(hours)}</div>
-        <div className="text-xs text-gray-500">Hours</div>
-      </div>
-      <div>
-        <div className="text-2xl font-bold text-gray-900">{pad(mins)}</div>
-        <div className="text-xs text-gray-500">Minutes</div>
-      </div>
-      <div>
-        <div className="text-2xl font-bold text-gray-900">{pad(secs)}</div>
-        <div className="text-xs text-gray-500">Seconds</div>
-      </div>
+    <div className="inline-flex items-center gap-1.5" aria-label="Time remaining">
+      {segments.map((seg, i) => (
+        <div key={seg.label} className="flex items-center gap-1.5">
+          <div className={`${boxClass} rounded-md px-2.5 py-1.5 min-w-[50px] text-center`}>
+            <div className="font-mono text-sm sm:text-base font-semibold tabular-nums leading-none">
+              {seg.value}
+            </div>
+            <div className={`text-[10px] uppercase tracking-wider mt-1 leading-none ${labelClass}`}>
+              {seg.label}
+            </div>
+          </div>
+          {i < segments.length - 1 && (
+            <span className={`font-mono text-sm ${labelClass}`}>:</span>
+          )}
+        </div>
+      ))}
     </div>
   );
 }

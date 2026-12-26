@@ -1,25 +1,22 @@
-import { Flame, Truck, ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 function DiscountBar() {
   return (
-    <div className="w-full bg-black text-white">
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3">
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 text-xs sm:text-sm md:text-base">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <Flame className="h-3 w-3 sm:h-4 sm:w-4 md:h-5 md:w-5 animate-pulse flex-shrink-0" />
-            <span className="font-medium text-center sm:text-left">
-              Summer Sale - All Products 50% OFF + Free Express Delivery!
-            </span>
-          </div>
-          <Link
-            to="/explore"
-            className="sm:ml-2 flex items-center gap-1 font-semibold hover:underline underline-offset-2 whitespace-nowrap"
-          >
-            Shop Now
-            <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4" />
-          </Link>
-        </div>
+    <div className="w-full bg-[#171614] text-[#FAF9F7]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-center gap-3 text-xs tracking-wide">
+        <span className="text-[#FAF9F7]/85 truncate">
+          Complimentary express shipping on orders over <span className="tabular-nums font-medium text-[#FAF9F7]">$140</span>
+          <span className="hidden sm:inline text-[#FAF9F7]/40 mx-2">|</span>
+          <span className="hidden sm:inline">Seasonal markdowns up to 50% off</span>
+        </span>
+        <Link
+          to="/explore"
+          className="inline-flex items-center gap-0.5 font-medium text-[#FAF9F7] border-b border-[#FAF9F7]/40 hover:border-[#FAF9F7] transition-colors whitespace-nowrap flex-shrink-0"
+        >
+          Shop now
+          <ArrowUpRight className="h-3 w-3" />
+        </Link>
       </div>
     </div>
   );

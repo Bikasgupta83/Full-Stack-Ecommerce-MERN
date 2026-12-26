@@ -1,8 +1,9 @@
-import { Link } from "react-router-dom";
-
 export default function SectionHeader({ title, className = "", ...props }) {
   return (
-    <h2 className={`text-xl font-semibold ${className}`} {...props}>
+    <h2
+      className={`text-xl font-medium tracking-tight text-[#171614] ${className}`}
+      {...props}
+    >
       {title}
     </h2>
   );

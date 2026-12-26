@@ -3,7 +3,34 @@ import { useNavigate } from "react-router-dom";
 import { adminAPI, productAPI, categoryAPI } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "react-toastify";
-import { X, Plus, Edit, Trash2 } from "lucide-react";
+import {
+  X,
+  Plus,
+  Edit,
+  Trash2,
+  LayoutDashboard,
+  Package,
+  FolderTree,
+  ShoppingBag,
+  Users,
+  DollarSign,
+} from "lucide-react";
+import { CategoryIcon } from "../utils/categoryIcons";
+
+const statusBadge = {
+  delivered: "bg-[#F0FDF4] text-[#166534] border-[#BBF7D0]",
+  pending: "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]",
+  processing: "bg-[#F2F0EC] text-[#171614] border-[#E5E2DC]",
+  shipped: "bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE]",
+  cancelled: "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]",
+};
+
+const tabs = [
+  { id: "dashboard", label: "Overview", icon: LayoutDashboard },
+  { id: "products", label: "Products", icon: Package },
+  { id: "categories", label: "Categories", icon: FolderTree },
+  { id: "orders", label: "Orders", icon: ShoppingBag },
+];
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
@@ -19,7 +46,6 @@ export default function AdminDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  // Product form state
   const [productForm, setProductForm] = useState({
     name: "",
     description: "",
@@ -37,7 +63,6 @@ export default function AdminDashboard() {
   });
   const [productImages, setProductImages] = useState([]);
 
-  // Category form state
   const [categoryForm, setCategoryForm] = useState({
     name: "",
     icon: "Package",
@@ -51,6 +76,7 @@ export default function AdminDashboard() {
       return;
     }
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, activeTab]);
 
   const fetchData = async () => {
@@ -61,9 +87,11 @@ export default function AdminDashboard() {
         setStats(statsRes.data.stats);
         setOrders(statsRes.data.recentOrders);
       } else if (activeTab === "products") {
-        const productsRes = await productAPI.getProducts({ limit: 100 });
+        const [productsRes, categoriesRes] = await Promise.all([
+          productAPI.getProducts({ limit: 100 }),
+          categoryAPI.getCategories(),
+        ]);
         setProducts(productsRes.data.products);
-        const categoriesRes = await categoryAPI.getCategories();
         setCategories(categoriesRes.data.categories);
       } else if (activeTab === "categories") {
         const categoriesRes = await categoryAPI.getCategories();
@@ -140,7 +168,6 @@ export default function AdminDashboard() {
 
   const handleDeleteProduct = async (productId) => {
     if (!window.confirm("Are you sure you want to delete this product?")) return;
-
     try {
       await adminAPI.deleteProduct(productId);
       toast.success("Product deleted successfully!");
@@ -152,7 +179,6 @@ export default function AdminDashboard() {
 
   const handleDeleteCategory = async (categoryId) => {
     if (!window.confirm("Are you sure you want to delete this category?")) return;
-
     try {
       await adminAPI.deleteCategory(categoryId);
       toast.success("Category deleted successfully!");
@@ -170,7 +196,7 @@ export default function AdminDashboard() {
       price: product.price,
       oldPrice: product.oldPrice || "",
       discount: product.discount || "",
-      category: product.category._id || product.category,
+      category: product.category?._id || product.category,
       stock: product.stock,
       rating: product.rating || "",
       reviews: product.reviews || "",
@@ -213,588 +239,641 @@ export default function AdminDashboard() {
   };
 
   const resetCategoryForm = () => {
-    setCategoryForm({
-      name: "",
-      icon: "Package",
-      description: "",
-    });
+    setCategoryForm({ name: "", icon: "Package", description: "" });
   };
 
-  const openProductModal = () => {
-    setEditingProduct(null);
-    resetProductForm();
-    setShowProductModal(true);
-  };
-
-  const openCategoryModal = () => {
-    setEditingCategory(null);
-    resetCategoryForm();
-    setShowCategoryModal(true);
-  };
-
-  if (user?.role !== "admin") {
-    return null;
-  }
+  if (user?.role !== "admin") return null;
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-6">Admin Dashboard</h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5E2DC] pb-6 mb-6">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#78716C] mb-1.5">
+            Store Operations
+          </p>
+          <h1 className="text-3xl font-medium tracking-[-0.025em] text-[#171614]">
+            Admin Console
+          </h1>
+        </div>
+        {activeTab === "products" && (
+          <button
+            type="button"
+            onClick={() => {
+              setEditingProduct(null);
+              resetProductForm();
+              setShowProductModal(true);
+            }}
+            className="btn-primary text-xs"
+          >
+            <Plus className="h-4 w-4" />
+            Add product
+          </button>
+        )}
+        {activeTab === "categories" && (
+          <button
+            type="button"
+            onClick={() => {
+              setEditingCategory(null);
+              resetCategoryForm();
+              setShowCategoryModal(true);
+            }}
+            className="btn-primary text-xs"
+          >
+            <Plus className="h-4 w-4" />
+            Add category
+          </button>
+        )}
+      </div>
 
-        {/* Tabs */}
-        <div className="flex gap-4 mb-6 border-b">
-          {["dashboard", "products", "categories", "orders"].map((tab) => (
+      {/* Tabs */}
+      <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide border-b border-[#E5E2DC] mb-8">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
             <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 font-medium capitalize ${
-                activeTab === tab
-                  ? "border-b-2 border-red-500 text-red-500"
-                  : "text-gray-600 hover:text-gray-900"
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`inline-flex items-center gap-2 px-4 py-3 text-sm whitespace-nowrap border-b-2 -mb-px transition-colors ${
+                active
+                  ? "border-[#171614] text-[#171614] font-medium"
+                  : "border-transparent text-[#78716C] hover:text-[#171614]"
               }`}
             >
-              {tab}
+              <Icon className="h-4 w-4" strokeWidth={1.6} />
+              {tab.label}
             </button>
-          ))}
-        </div>
+          );
+        })}
+      </div>
 
-        {/* Dashboard Tab */}
-        {activeTab === "dashboard" && (
-          <div>
-            {loading ? (
-              <div className="text-center py-12">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
-              </div>
-            ) : stats ? (
-              <>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-                  <div className="bg-white p-6 rounded-lg shadow">
-                    <h3 className="text-gray-500 text-sm mb-2">Total Users</h3>
-                    <p className="text-3xl font-bold">{stats.totalUsers}</p>
-                  </div>
-                  <div className="bg-white p-6 rounded-lg shadow">
-                    <h3 className="text-gray-500 text-sm mb-2">Total Products</h3>
-                    <p className="text-3xl font-bold">{stats.totalProducts}</p>
-                  </div>
-                  <div className="bg-white p-6 rounded-lg shadow">
-                    <h3 className="text-gray-500 text-sm mb-2">Total Orders</h3>
-                    <p className="text-3xl font-bold">{stats.totalOrders}</p>
-                  </div>
-                  <div className="bg-white p-6 rounded-lg shadow">
-                    <h3 className="text-gray-500 text-sm mb-2">Total Revenue</h3>
-                    <p className="text-3xl font-bold">${stats.totalRevenue.toFixed(2)}</p>
-                  </div>
-                </div>
-
-                <div className="bg-white p-6 rounded-lg shadow">
-                  <h2 className="text-xl font-bold mb-4">Recent Orders</h2>
-                  {orders.length === 0 ? (
-                    <p className="text-gray-500">No recent orders</p>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full">
-                        <thead>
-                          <tr className="border-b">
-                            <th className="text-left p-2">Order ID</th>
-                            <th className="text-left p-2">User</th>
-                            <th className="text-left p-2">Total</th>
-                            <th className="text-left p-2">Status</th>
-                            <th className="text-left p-2">Date</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {orders.map((order) => (
-                            <tr key={order._id} className="border-b">
-                              <td className="p-2">{order._id.slice(-8)}</td>
-                              <td className="p-2">{order.user?.name || "N/A"}</td>
-                              <td className="p-2">${order.totalPrice.toFixed(2)}</td>
-                              <td className="p-2">
-                                <span className={`px-2 py-1 rounded text-xs ${
-                                  order.status === "delivered" ? "bg-green-100 text-green-800" :
-                                  order.status === "pending" ? "bg-yellow-100 text-yellow-800" :
-                                  "bg-gray-100 text-gray-800"
-                                }`}>
-                                  {order.status}
-                                </span>
-                              </td>
-                              <td className="p-2">{new Date(order.createdAt).toLocaleDateString()}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-              </>
-            ) : null}
-          </div>
-        )}
-
-        {/* Products Tab */}
-        {activeTab === "products" && (
-          <div className="bg-white p-6 rounded-lg shadow">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold">Products</h2>
-              <button
-                onClick={openProductModal}
-                className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 flex items-center gap-2"
-              >
-                <Plus className="h-4 w-4" />
-                Add Product
-              </button>
+      {/* Overview */}
+      {activeTab === "dashboard" && (
+        <div className="space-y-8">
+          {loading ? (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="h-28 bg-[#F2F0EC] rounded-lg animate-pulse" />
+              ))}
             </div>
-            {loading ? (
-              <div className="text-center py-12">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b">
-                      <th className="text-left p-2">Name</th>
-                      <th className="text-left p-2">Price</th>
-                      <th className="text-left p-2">Stock</th>
-                      <th className="text-left p-2">Status</th>
-                      <th className="text-left p-2">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {products.map((product) => (
-                      <tr key={product._id} className="border-b">
-                        <td className="p-2">{product.name}</td>
-                        <td className="p-2">${product.price.toFixed(2)}</td>
-                        <td className="p-2">{product.stock}</td>
-                        <td className="p-2">
-                          <span className={`px-2 py-1 rounded text-xs ${
-                            product.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
-                          }`}>
-                            {product.isActive ? "Active" : "Inactive"}
-                          </span>
-                        </td>
-                        <td className="p-2">
-                          <button
-                            onClick={() => handleEditProduct(product)}
-                            className="text-blue-500 hover:underline mr-2 flex items-center gap-1"
-                          >
-                            <Edit className="h-4 w-4" />
-                            Edit
-                          </button>
-                          <button
-                            onClick={() => handleDeleteProduct(product._id)}
-                            className="text-red-500 hover:underline flex items-center gap-1"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                            Delete
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Categories Tab */}
-        {activeTab === "categories" && (
-          <div className="bg-white p-6 rounded-lg shadow">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold">Categories</h2>
-              <button
-                onClick={openCategoryModal}
-                className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 flex items-center gap-2"
-              >
-                <Plus className="h-4 w-4" />
-                Add Category
-              </button>
-            </div>
-            {loading ? (
-              <div className="text-center py-12">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {categories.map((category) => {
-                  const iconMap = {
-                    'Phones': 'Smartphone',
-                    'Computers': 'Laptop',
-                    'SmartWatch': 'Watch',
-                    'Camera': 'Camera',
-                    'Headphones': 'Headphones',
-                    'Gaming': 'Gamepad2',
-                  };
-                  const iconName = category.icon || 'Package';
+          ) : stats ? (
+            <>
+              <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#E5E2DC] rounded-lg bg-white divide-y lg:divide-y-0 lg:divide-x divide-[#E5E2DC] overflow-hidden">
+                {[
+                  { label: "Total Revenue", value: `$${Number(stats.totalRevenue).toFixed(2)}`, icon: DollarSign },
+                  { label: "Orders", value: stats.totalOrders, icon: ShoppingBag },
+                  { label: "Products", value: stats.totalProducts, icon: Package },
+                  { label: "Customers", value: stats.totalUsers, icon: Users },
+                ].map((metric) => {
+                  const Icon = metric.icon;
                   return (
-                    <div key={category._id} className="border p-4 rounded">
-                      <div className="text-sm text-gray-500 mb-2">{iconName}</div>
-                      <h3 className="font-semibold">{category.name}</h3>
-                    <div className="mt-2 flex gap-2">
-                      <button
-                        onClick={() => handleEditCategory(category)}
-                        className="text-blue-500 hover:underline text-sm flex items-center gap-1"
-                      >
-                        <Edit className="h-3 w-3" />
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDeleteCategory(category._id)}
-                        className="text-red-500 hover:underline text-sm flex items-center gap-1"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                        Delete
-                      </button>
+                    <div key={metric.label} className="p-6">
+                      <div className="flex items-center justify-between text-[#78716C] mb-3">
+                        <span className="font-mono text-[11px] uppercase tracking-wider">
+                          {metric.label}
+                        </span>
+                        <Icon className="h-4 w-4" strokeWidth={1.6} />
+                      </div>
+                      <p className="font-mono text-2xl sm:text-3xl font-semibold text-[#171614] tabular-nums">
+                        {metric.value}
+                      </p>
                     </div>
-                  </div>
                   );
                 })}
               </div>
-            )}
-          </div>
-        )}
 
-        {/* Orders Tab */}
-        {activeTab === "orders" && (
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h2 className="text-xl font-bold mb-4">All Orders</h2>
-            {loading ? (
-              <div className="text-center py-12">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-500 mx-auto"></div>
+              <div className="bg-white border border-[#E5E2DC] rounded-lg overflow-hidden">
+                <div className="px-6 py-4 border-b border-[#E5E2DC] flex items-center justify-between">
+                  <h2 className="text-base font-medium text-[#171614]">Recent orders</h2>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("orders")}
+                    className="text-xs font-medium text-[#57534E] hover:text-[#171614]"
+                  >
+                    View all
+                  </button>
+                </div>
+                {orders.length === 0 ? (
+                  <p className="p-8 text-sm text-[#78716C] text-center">No recent orders yet.</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead className="bg-[#FAF9F7] text-[11px] font-mono uppercase tracking-wider text-[#78716C] border-b border-[#E5E2DC]">
+                        <tr>
+                          <th className="text-left px-6 py-3">Order</th>
+                          <th className="text-left px-6 py-3">Customer</th>
+                          <th className="text-left px-6 py-3">Total</th>
+                          <th className="text-left px-6 py-3">Status</th>
+                          <th className="text-left px-6 py-3">Date</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#F2F0EC]">
+                        {orders.map((order) => (
+                          <tr key={order._id} className="hover:bg-[#FAF9F7]/70">
+                            <td className="px-6 py-3.5 font-mono text-xs text-[#171614]">
+                              #{order._id.slice(-8).toUpperCase()}
+                            </td>
+                            <td className="px-6 py-3.5 text-[#171614]">
+                              {order.user?.name || "N/A"}
+                            </td>
+                            <td className="px-6 py-3.5 font-mono tabular-nums text-[#171614]">
+                              ${Number(order.totalPrice).toFixed(2)}
+                            </td>
+                            <td className="px-6 py-3.5">
+                              <span className={`inline-block px-2 py-0.5 border rounded-sm text-[11px] font-medium capitalize ${statusBadge[order.status] || statusBadge.processing}`}>
+                                {order.status}
+                              </span>
+                            </td>
+                            <td className="px-6 py-3.5 text-[#78716C] text-xs">
+                              {new Date(order.createdAt).toLocaleDateString()}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b">
-                      <th className="text-left p-2">Order ID</th>
-                      <th className="text-left p-2">User</th>
-                      <th className="text-left p-2">Total</th>
-                      <th className="text-left p-2">Status</th>
-                      <th className="text-left p-2">Date</th>
-                      <th className="text-left p-2">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {orders.map((order) => (
-                      <tr key={order._id} className="border-b">
-                        <td className="p-2">{order._id.slice(-8)}</td>
-                        <td className="p-2">{order.user?.name || "N/A"}</td>
-                        <td className="p-2">${order.totalPrice.toFixed(2)}</td>
-                        <td className="p-2">
-                          <span className={`px-2 py-1 rounded text-xs ${
-                            order.status === "delivered" ? "bg-green-100 text-green-800" :
-                            order.status === "pending" ? "bg-yellow-100 text-yellow-800" :
-                            "bg-gray-100 text-gray-800"
-                          }`}>
-                            {order.status}
-                          </span>
-                        </td>
-                        <td className="p-2">{new Date(order.createdAt).toLocaleDateString()}</td>
-                        <td className="p-2">
-                          <select
-                            className="border rounded px-2 py-1 text-xs"
-                            onChange={async (e) => {
-                              try {
-                                await adminAPI.updateOrderStatus(order._id, e.target.value);
-                                toast.success("Order status updated");
-                                fetchData();
-                              } catch (error) {
-                                toast.error("Failed to update order status");
-                              }
-                            }}
-                            value={order.status}
+            </>
+          ) : null}
+        </div>
+      )}
+
+      {/* Products Tab */}
+      {activeTab === "products" && (
+        <div className="bg-white border border-[#E5E2DC] rounded-lg overflow-hidden">
+          {loading ? (
+            <div className="p-12 text-center text-sm text-[#78716C]">Loading products...</div>
+          ) : products.length === 0 ? (
+            <div className="p-12 text-center text-sm text-[#78716C]">No products found.</div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-[#FAF9F7] text-[11px] font-mono uppercase tracking-wider text-[#78716C] border-b border-[#E5E2DC]">
+                  <tr>
+                    <th className="text-left px-6 py-3">Product</th>
+                    <th className="text-left px-6 py-3">Price</th>
+                    <th className="text-left px-6 py-3">Stock</th>
+                    <th className="text-left px-6 py-3">Status</th>
+                    <th className="text-right px-6 py-3">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F2F0EC]">
+                  {products.map((product) => (
+                    <tr key={product._id} className="hover:bg-[#FAF9F7]/70">
+                      <td className="px-6 py-3.5">
+                        <div className="flex items-center gap-3 min-w-[220px]">
+                          <div className="w-10 h-10 bg-[#F2F0EC] border border-[#E5E2DC] rounded p-1 flex-shrink-0">
+                            <img
+                              src={product.images?.[0] || "https://via.placeholder.com/80"}
+                              alt={product.name}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-medium text-[#171614] truncate max-w-[260px]">
+                              {product.name}
+                            </p>
+                            <p className="text-xs text-[#78716C] truncate">
+                              {product.brand || product.category?.name || "—"}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-3.5 font-mono tabular-nums text-[#171614]">
+                        ${Number(product.price).toFixed(2)}
+                      </td>
+                      <td className="px-6 py-3.5 font-mono tabular-nums text-[#57534E]">
+                        {product.stock}
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <span className={`inline-block px-2 py-0.5 border rounded-sm text-[11px] font-medium ${
+                          product.isActive
+                            ? "bg-[#F0FDF4] text-[#166534] border-[#BBF7D0]"
+                            : "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
+                        }`}>
+                          {product.isActive ? "Active" : "Inactive"}
+                        </span>
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleEditProduct(product)}
+                            aria-label="Edit product"
+                            className="p-2 rounded-md border border-[#E5E2DC] text-[#57534E] hover:text-[#171614] hover:border-[#171614] transition-colors"
                           >
-                            <option value="pending">Pending</option>
-                            <option value="processing">Processing</option>
-                            <option value="shipped">Shipped</option>
-                            <option value="delivered">Delivered</option>
-                            <option value="cancelled">Cancelled</option>
-                          </select>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
+                            <Edit className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProduct(product._id)}
+                            aria-label="Delete product"
+                            className="p-2 rounded-md border border-[#E5E2DC] text-[#57534E] hover:text-[#991B1B] hover:border-[#991B1B]/40 transition-colors"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
 
-        {/* Product Modal */}
-        {showProductModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-center p-6 border-b">
-                <h2 className="text-2xl font-bold">
-                  {editingProduct ? "Edit Product" : "Add New Product"}
-                </h2>
+      {/* Categories Tab */}
+      {activeTab === "categories" && (
+        loading ? (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="h-32 bg-[#F2F0EC] rounded-lg animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {categories.map((category) => (
+              <div
+                key={category._id}
+                className="bg-white border border-[#E5E2DC] rounded-lg p-5 flex flex-col justify-between gap-4"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-md bg-[#F2F0EC] flex items-center justify-center text-[#171614] flex-shrink-0">
+                    <CategoryIcon name={category.name} icon={category.icon} className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-medium text-[#171614] truncate">{category.name}</h3>
+                    <p className="text-xs text-[#78716C] line-clamp-2 mt-0.5">
+                      {category.description || category.icon || "Department"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 pt-3 border-t border-[#F2F0EC]">
+                  <button
+                    type="button"
+                    onClick={() => handleEditCategory(category)}
+                    className="flex-1 btn-secondary py-1.5 text-xs"
+                  >
+                    <Edit className="h-3.5 w-3.5" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteCategory(category._id)}
+                    aria-label="Delete category"
+                    className="p-1.5 rounded-md border border-[#E5E2DC] text-[#57534E] hover:text-[#991B1B] hover:border-[#991B1B]/40 transition-colors"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      )}
+
+      {/* Orders Tab */}
+      {activeTab === "orders" && (
+        <div className="bg-white border border-[#E5E2DC] rounded-lg overflow-hidden">
+          {loading ? (
+            <div className="p-12 text-center text-sm text-[#78716C]">Loading orders...</div>
+          ) : orders.length === 0 ? (
+            <div className="p-12 text-center text-sm text-[#78716C]">No orders yet.</div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-[#FAF9F7] text-[11px] font-mono uppercase tracking-wider text-[#78716C] border-b border-[#E5E2DC]">
+                  <tr>
+                    <th className="text-left px-6 py-3">Order</th>
+                    <th className="text-left px-6 py-3">Customer</th>
+                    <th className="text-left px-6 py-3">Total</th>
+                    <th className="text-left px-6 py-3">Status</th>
+                    <th className="text-left px-6 py-3">Date</th>
+                    <th className="text-right px-6 py-3">Update</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F2F0EC]">
+                  {orders.map((order) => (
+                    <tr key={order._id} className="hover:bg-[#FAF9F7]/70">
+                      <td className="px-6 py-3.5 font-mono text-xs text-[#171614]">
+                        #{order._id.slice(-8).toUpperCase()}
+                      </td>
+                      <td className="px-6 py-3.5 text-[#171614]">
+                        {order.user?.name || "N/A"}
+                      </td>
+                      <td className="px-6 py-3.5 font-mono tabular-nums text-[#171614]">
+                        ${Number(order.totalPrice).toFixed(2)}
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <span className={`inline-block px-2 py-0.5 border rounded-sm text-[11px] font-medium capitalize ${statusBadge[order.status] || statusBadge.processing}`}>
+                          {order.status}
+                        </span>
+                      </td>
+                      <td className="px-6 py-3.5 text-[#78716C] text-xs">
+                        {new Date(order.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-6 py-3.5 text-right">
+                        <select
+                          className="input-field py-1.5 px-2.5 text-xs w-auto inline-block"
+                          onChange={async (e) => {
+                            try {
+                              await adminAPI.updateOrderStatus(order._id, e.target.value);
+                              toast.success("Order status updated");
+                              fetchData();
+                            } catch (error) {
+                              toast.error("Failed to update order status");
+                            }
+                          }}
+                          value={order.status}
+                        >
+                          <option value="pending">Pending</option>
+                          <option value="processing">Processing</option>
+                          <option value="shipped">Shipped</option>
+                          <option value="delivered">Delivered</option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Product Modal */}
+      {showProductModal && (
+        <div className="fixed inset-0 bg-[#171614]/50 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+          <div className="bg-white border border-[#E5E2DC] rounded-lg shadow-modal max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center px-6 py-4 border-b border-[#E5E2DC] sticky top-0 bg-white z-10">
+              <h2 className="text-lg font-medium text-[#171614]">
+                {editingProduct ? "Edit product" : "Add product"}
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowProductModal(false);
+                  setEditingProduct(null);
+                  resetProductForm();
+                }}
+                className="p-1.5 text-[#78716C] hover:text-[#171614] rounded-md hover:bg-[#F2F0EC]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handleProductSubmit} className="p-6 space-y-4">
+              <div>
+                <label className="field-label">Product Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={productForm.name}
+                  onChange={(e) => setProductForm({ ...productForm, name: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label className="field-label">Description *</label>
+                <textarea
+                  required
+                  rows="3"
+                  value={productForm.description}
+                  onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
+                  className="input-field resize-none"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="field-label">Price *</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    required
+                    value={productForm.price}
+                    onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label className="field-label">Old Price</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={productForm.oldPrice}
+                    onChange={(e) => setProductForm({ ...productForm, oldPrice: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="field-label">Discount (%)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={productForm.discount}
+                    onChange={(e) => setProductForm({ ...productForm, discount: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label className="field-label">Stock *</label>
+                  <input
+                    type="number"
+                    required
+                    value={productForm.stock}
+                    onChange={(e) => setProductForm({ ...productForm, stock: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="field-label">Category *</label>
+                <select
+                  required
+                  value={productForm.category}
+                  onChange={(e) => setProductForm({ ...productForm, category: e.target.value })}
+                  className="input-field"
+                >
+                  <option value="">Select category</option>
+                  {categories.map((cat) => (
+                    <option key={cat._id} value={cat._id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="field-label">Brand</label>
+                  <input
+                    type="text"
+                    value={productForm.brand}
+                    onChange={(e) => setProductForm({ ...productForm, brand: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label className="field-label">Rating (0–5)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="5"
+                    value={productForm.rating}
+                    onChange={(e) => setProductForm({ ...productForm, rating: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="field-label">Reviews Count</label>
+                <input
+                  type="number"
+                  value={productForm.reviews}
+                  onChange={(e) => setProductForm({ ...productForm, reviews: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label className="field-label">Features (comma separated)</label>
+                <input
+                  type="text"
+                  value={productForm.features}
+                  onChange={(e) => setProductForm({ ...productForm, features: e.target.value })}
+                  placeholder="Active Noise Cancelling, 30h Battery, USB-C"
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label className="field-label">Colors (comma separated)</label>
+                <input
+                  type="text"
+                  value={productForm.colors}
+                  onChange={(e) => setProductForm({ ...productForm, colors: e.target.value })}
+                  placeholder="#171614, #E5E2DC, #C2410C"
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label className="field-label">Product Images</label>
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  onChange={(e) => setProductImages(Array.from(e.target.files))}
+                  className="input-field py-2 text-xs file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-medium file:bg-[#F2F0EC] file:text-[#171614]"
+                />
+              </div>
+              <label className="flex items-center gap-2 text-sm text-[#171614] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={productForm.isActive}
+                  onChange={(e) => setProductForm({ ...productForm, isActive: e.target.checked })}
+                  className="accent-[#171614] w-4 h-4"
+                />
+                Product is active in catalog
+              </label>
+              <div className="flex gap-3 pt-4 border-t border-[#E5E2DC]">
+                <button type="submit" className="flex-1 btn-primary py-2.5">
+                  {editingProduct ? "Save changes" : "Create product"}
+                </button>
                 <button
+                  type="button"
                   onClick={() => {
                     setShowProductModal(false);
                     setEditingProduct(null);
                     resetProductForm();
                   }}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="flex-1 btn-secondary py-2.5"
                 >
-                  <X className="h-6 w-6" />
+                  Cancel
                 </button>
               </div>
-              <form onSubmit={handleProductSubmit} className="p-6 space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">Product Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={productForm.name}
-                    onChange={(e) => setProductForm({ ...productForm, name: e.target.value })}
-                    className="w-full border rounded px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">Description *</label>
-                  <textarea
-                    required
-                    value={productForm.description}
-                    onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
-                    className="w-full border rounded px-3 py-2"
-                    rows="3"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Price *</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      required
-                      value={productForm.price}
-                      onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
-                      className="w-full border rounded px-3 py-2"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Old Price</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={productForm.oldPrice}
-                      onChange={(e) => setProductForm({ ...productForm, oldPrice: e.target.value })}
-                      className="w-full border rounded px-3 py-2"
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Discount (%)</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={productForm.discount}
-                      onChange={(e) => setProductForm({ ...productForm, discount: e.target.value })}
-                      className="w-full border rounded px-3 py-2"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Stock *</label>
-                    <input
-                      type="number"
-                      required
-                      value={productForm.stock}
-                      onChange={(e) => setProductForm({ ...productForm, stock: e.target.value })}
-                      className="w-full border rounded px-3 py-2"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">Category *</label>
-                  <select
-                    required
-                    value={productForm.category}
-                    onChange={(e) => setProductForm({ ...productForm, category: e.target.value })}
-                    className="w-full border rounded px-3 py-2"
-                  >
-                    <option value="">Select Category</option>
-                    {categories.map((cat) => (
-                      <option key={cat._id} value={cat._id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Brand</label>
-                    <input
-                      type="text"
-                      value={productForm.brand}
-                      onChange={(e) => setProductForm({ ...productForm, brand: e.target.value })}
-                      className="w-full border rounded px-3 py-2"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Rating</label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      min="0"
-                      max="5"
-                      value={productForm.rating}
-                      onChange={(e) => setProductForm({ ...productForm, rating: e.target.value })}
-                      className="w-full border rounded px-3 py-2"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">Reviews Count</label>
-                  <input
-                    type="number"
-                    value={productForm.reviews}
-                    onChange={(e) => setProductForm({ ...productForm, reviews: e.target.value })}
-                    className="w-full border rounded px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">Features (comma separated)</label>
-                  <input
-                    type="text"
-                    value={productForm.features}
-                    onChange={(e) => setProductForm({ ...productForm, features: e.target.value })}
-                    placeholder="Feature 1, Feature 2, Feature 3"
-                    className="w-full border rounded px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">Colors (comma separated)</label>
-                  <input
-                    type="text"
-                    value={productForm.colors}
-                    onChange={(e) => setProductForm({ ...productForm, colors: e.target.value })}
-                    placeholder="#FF0000, #00FF00, #0000FF"
-                    className="w-full border rounded px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">Product Images</label>
-                  <input
-                    type="file"
-                    multiple
-                    accept="image/*"
-                    onChange={(e) => setProductImages(Array.from(e.target.files))}
-                    className="w-full border rounded px-3 py-2"
-                  />
-                  <p className="text-xs text-gray-500 mt-1">You can select multiple images</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    id="isActive"
-                    checked={productForm.isActive}
-                    onChange={(e) => setProductForm({ ...productForm, isActive: e.target.checked })}
-                    className="w-4 h-4"
-                  />
-                  <label htmlFor="isActive" className="text-sm font-medium">
-                    Product is Active
-                  </label>
-                </div>
-                <div className="flex gap-3 pt-4">
-                  <button
-                    type="submit"
-                    className="flex-1 bg-red-500 text-white py-2 rounded hover:bg-red-600"
-                  >
-                    {editingProduct ? "Update Product" : "Create Product"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowProductModal(false);
-                      setEditingProduct(null);
-                      resetProductForm();
-                    }}
-                    className="flex-1 bg-gray-200 text-gray-700 py-2 rounded hover:bg-gray-300"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </div>
+            </form>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Category Modal */}
-        {showCategoryModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg max-w-md w-full">
-              <div className="flex justify-between items-center p-6 border-b">
-                <h2 className="text-2xl font-bold">
-                  {editingCategory ? "Edit Category" : "Add New Category"}
-                </h2>
+      {/* Category Modal */}
+      {showCategoryModal && (
+        <div className="fixed inset-0 bg-[#171614]/50 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+          <div className="bg-white border border-[#E5E2DC] rounded-lg shadow-modal max-w-md w-full">
+            <div className="flex justify-between items-center px-6 py-4 border-b border-[#E5E2DC]">
+              <h2 className="text-lg font-medium text-[#171614]">
+                {editingCategory ? "Edit category" : "Add category"}
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCategoryModal(false);
+                  setEditingCategory(null);
+                  resetCategoryForm();
+                }}
+                className="p-1.5 text-[#78716C] hover:text-[#171614] rounded-md hover:bg-[#F2F0EC]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handleCategorySubmit} className="p-6 space-y-4">
+              <div>
+                <label className="field-label">Category Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={categoryForm.name}
+                  onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label className="field-label">Icon Name</label>
+                <input
+                  type="text"
+                  value={categoryForm.icon}
+                  onChange={(e) => setCategoryForm({ ...categoryForm, icon: e.target.value })}
+                  placeholder="Smartphone, Laptop, Headphones"
+                  className="input-field"
+                />
+                <div className="flex items-center gap-2 mt-2 text-xs text-[#78716C]">
+                  <span>Preview:</span>
+                  <CategoryIcon name={categoryForm.name} icon={categoryForm.icon} className="h-4 w-4 text-[#171614]" />
+                </div>
+              </div>
+              <div>
+                <label className="field-label">Description</label>
+                <textarea
+                  rows="3"
+                  value={categoryForm.description}
+                  onChange={(e) => setCategoryForm({ ...categoryForm, description: e.target.value })}
+                  className="input-field resize-none"
+                />
+              </div>
+              <div className="flex gap-3 pt-4 border-t border-[#E5E2DC]">
+                <button type="submit" className="flex-1 btn-primary py-2.5">
+                  {editingCategory ? "Save changes" : "Create category"}
+                </button>
                 <button
+                  type="button"
                   onClick={() => {
                     setShowCategoryModal(false);
                     setEditingCategory(null);
                     resetCategoryForm();
                   }}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="flex-1 btn-secondary py-2.5"
                 >
-                  <X className="h-6 w-6" />
+                  Cancel
                 </button>
               </div>
-              <form onSubmit={handleCategorySubmit} className="p-6 space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">Category Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={categoryForm.name}
-                    onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
-                    className="w-full border rounded px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">Icon Name</label>
-                  <input
-                    type="text"
-                    value={categoryForm.icon}
-                    onChange={(e) => setCategoryForm({ ...categoryForm, icon: e.target.value })}
-                    placeholder="Package"
-                    className="w-full border rounded px-3 py-2"
-                  />
-                  <p className="text-xs text-gray-500 mt-1">Icon name (e.g., Package, Smartphone, Laptop)</p>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">Description</label>
-                  <textarea
-                    value={categoryForm.description}
-                    onChange={(e) => setCategoryForm({ ...categoryForm, description: e.target.value })}
-                    className="w-full border rounded px-3 py-2"
-                    rows="3"
-                  />
-                </div>
-                <div className="flex gap-3 pt-4">
-                  <button
-                    type="submit"
-                    className="flex-1 bg-red-500 text-white py-2 rounded hover:bg-red-600"
-                  >
-                    {editingCategory ? "Update Category" : "Create Category"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowCategoryModal(false);
-                      setEditingCategory(null);
-                      resetCategoryForm();
-                    }}
-                    className="flex-1 bg-gray-200 text-gray-700 py-2 rounded hover:bg-gray-300"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </div>
+            </form>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

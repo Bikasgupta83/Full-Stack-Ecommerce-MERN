@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import SectionHeader from "./SectionHeader";
 import ProductCard from "./ProductCard";
 import CountdownTimer from "./CountdownTimer";
+import SectionHeaderBlock from "./SectionHeaderBlock";
 
-function FlashSales({ flashDeals }) {
+function FlashSales({ flashDeals = [] }) {
   const [startIndex, setStartIndex] = useState(0);
-  const visibleCount = 4; // show 4 products at a time
+  const visibleCount = 4;
 
   const handlePrev = () => {
     if (startIndex > 0) setStartIndex(startIndex - 1);
@@ -18,44 +18,38 @@ function FlashSales({ flashDeals }) {
   };
 
   return (
-    <section className="mt-12">
-      {/* Small Red Box + Today's */}
-      <div className="flex items-center gap-2 mb-2">
-        <div className="w-5 h-8 bg-red-600 rounded-sm" />
-        <span className="text-red-600 font-medium">Today's</span>
-      </div>
-
-      {/* Header Row */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-6">
-          <h2 className="text-2xl font-bold text-gray-900">Flash Sales</h2>
-          <CountdownTimer minutes={180} simple />
-        </div>
-
-        {/* Navigation Arrows */}
-        <div className="flex gap-2">
-          <button
-            onClick={handlePrev}
-            className="p-2 rounded-full border hover:bg-gray-100"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button
-            onClick={handleNext}
-            className="p-2 rounded-full border hover:bg-gray-100"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
+    <section className="mt-16">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <SectionHeaderBlock label="Today's Offers" title="Flash Sales" />
+        <div className="flex items-center gap-4">
+          <CountdownTimer minutes={180} />
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              onClick={handlePrev}
+              disabled={startIndex === 0}
+              aria-label="Previous"
+              className="p-2 rounded-md border border-[#E5E2DC] bg-white hover:border-[#171614] disabled:opacity-40 transition-colors"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              disabled={startIndex + visibleCount >= flashDeals.length}
+              aria-label="Next"
+              className="p-2 rounded-md border border-[#E5E2DC] bg-white hover:border-[#171614] disabled:opacity-40 transition-colors"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Product Cards */}
-      <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
-        {flashDeals
-          .slice(startIndex, startIndex + visibleCount)
-          .map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {flashDeals.slice(startIndex, startIndex + visibleCount).map((p) => (
+          <ProductCard key={p._id || p.id} product={p} />
+        ))}
       </div>
     </section>
   );

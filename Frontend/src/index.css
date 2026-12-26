@@ -2,50 +2,87 @@
 @tailwind components;
 @tailwind utilities;
 
-/* BBH Sans Bartle Font - Add font files to public/fonts/ directory */
-@font-face {
-  font-family: 'BBH Sans Bartle';
-  src: url('/fonts/BBHSansBartle-Regular.woff2') format('woff2'),
-       url('/fonts/BBHSansBartle-Regular.woff') format('woff');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'BBH Sans Bartle';
-  src: url('/fonts/BBHSansBartle-Bold.woff2') format('woff2'),
-       url('/fonts/BBHSansBartle-Bold.woff') format('woff');
-  font-weight: bold;
-  font-style: normal;
-  font-display: swap;
-}
-
 @layer base {
-  * {
-    @apply font-sans;
+  html {
+    scroll-behavior: smooth;
+    background-color: #FAF9F7;
+    color: #171614;
   }
-  
+
   body {
-    @apply text-base text-gray-900 antialiased;
+    @apply font-sans text-[#171614] bg-[#FAF9F7] antialiased selection:bg-[#171614] selection:text-[#FAF9F7];
+    overflow-x: hidden;
   }
-  
+
   h1, h2, h3, h4, h5, h6 {
-    @apply font-bold;
+    letter-spacing: -0.025em;
+  }
+
+  button, a, input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-[#171614] text-[#FAF9F7] px-5 py-2.5 text-sm font-medium rounded-md transition-colors duration-150 hover:bg-[#2F2D29] active:bg-[#0D0C0B] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-white text-[#171614] border border-[#E5E2DC] px-5 py-2.5 text-sm font-medium rounded-md transition-colors duration-150 hover:border-[#171614] hover:bg-[#F2F0EC]/60 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 bg-[#C2410C] text-white px-5 py-2.5 text-sm font-medium rounded-md transition-colors duration-150 hover:bg-[#9A3412] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .input-field {
+    @apply w-full bg-white border border-[#E5E2DC] rounded-md px-3.5 py-2.5 text-sm text-[#171614] placeholder:text-[#A8A29E] transition-colors duration-150 focus:outline-none focus:border-[#171614] focus:ring-1 focus:ring-[#171614];
+  }
+
+  .field-label {
+    @apply block text-xs font-medium text-[#57534E] uppercase tracking-wider mb-1.5;
+  }
+
+  .card-surface {
+    @apply bg-white border border-[#E5E2DC] rounded-lg;
   }
 }
 
 @layer utilities {
-  .font-bartle {
-    font-family: 'BBH Sans Bartle', 'Inter', system-ui, sans-serif;
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
-  
+
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-  
+
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Toastify overrides to match warm editorial palette */
+.Toastify__toast {
+  font-family: "DM Sans", system-ui, sans-serif !important;
+  font-size: 0.875rem !important;
+  border-radius: 6px !important;
+  border: 1px solid #E5E2DC !important;
+  background: #FFFFFF !important;
+  color: #171614 !important;
+  box-shadow: 0 12px 32px -8px rgba(23, 22, 20, 0.14) !important;
+}
+
+.Toastify__progress-bar--success {
+  background: #166534 !important;
+}
+
+.Toastify__progress-bar--error {
+  background: #C2410C !important;
+}
+
+.Toastify__progress-bar--info {
+  background: #171614 !important;
 }
