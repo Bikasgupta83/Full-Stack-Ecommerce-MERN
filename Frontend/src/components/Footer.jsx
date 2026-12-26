@@ -137,8 +137,11 @@ function Footer() {
                   Contact &amp; help
                 </Link>
               </li>
-              <li className="text-[#A8A29E] pt-1">support@apnastore.com</li>
-              <li className="text-[#A8A29E] font-mono text-xs">+1 (800) 555-0194</li>
+              <li className="text-[#A8A29E] pt-1 leading-relaxed text-xs">
+                4th Floor, 100 Feet Road, Indiranagar, Bengaluru, Karnataka 560038, India
+              </li>
+              <li className="text-[#A8A29E]">support@apnastore.in</li>
+              <li className="text-[#A8A29E] font-mono text-xs">+91 80 4123 5678</li>
             </ul>
           </div>
         </div>
@@ -147,7 +150,7 @@ function Footer() {
         <div className="border-t border-[#2E2C28] mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A8A29E]">
           <p>&copy; {new Date().getFullYear()} ApnaStore. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <span>Free shipping over $140</span>
+            <span>Pan-India delivery</span>
             <span>30-day returns</span>
             <span>1-year warranty</span>
           </div>

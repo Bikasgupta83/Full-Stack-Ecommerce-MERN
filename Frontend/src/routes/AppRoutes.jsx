@@ -16,7 +16,6 @@ import MyOrders from "../pages/MyOrders";
 import CheckoutPage from "../pages/CheckoutPage";
 
 // Components
-import DiscountBar from "../components/DiscountBar";
 import ScrollToTop from "../components/ScrollToTop";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -50,7 +49,6 @@ function AppRoutes() {
     <Router>
       <ScrollToTop />
       <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#171614]">
-        <DiscountBar />
         <Navbar />
         <main className="flex-1">
           <Routes>
