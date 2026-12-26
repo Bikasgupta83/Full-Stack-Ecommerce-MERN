@@ -34,7 +34,7 @@ export default function Signup() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#171614]/90 via-[#171614]/35 to-transparent" />
           <div className="relative z-10 mt-auto p-10 text-[#FAF9F7] space-y-3">
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#D6D3D1]">
-              Join Exclusive
+              Join ApnaStore
             </p>
             <h2 className="text-3xl font-serif leading-tight">
               Fewer distractions, better gear.

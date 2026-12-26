@@ -87,7 +87,7 @@ function Navbar() {
             to="/"
             className="text-xl sm:text-2xl font-bold tracking-tight text-[#171614] flex items-baseline"
           >
-            Exclusive
+            ApnaStore
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C2410C] ml-0.5 mb-0.5" />
           </Link>
         </div>

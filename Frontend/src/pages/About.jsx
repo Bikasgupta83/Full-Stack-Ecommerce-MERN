@@ -41,7 +41,7 @@ export default function About() {
             </span>
           </h1>
           <p className="text-sm sm:text-base text-[#57534E] leading-relaxed max-w-lg">
-            Exclusive started with a simple frustration: buying electronics online felt noisy, bloated, and untrustworthy. We set out to build a calmer storefront focused on dependable phones, laptops, cameras, audio gear, and gaming tools.
+            ApnaStore started with a simple frustration: buying electronics online felt noisy, bloated, and untrustworthy. We set out to build a calmer storefront focused on dependable phones, laptops, cameras, audio gear, and gaming tools.
           </p>
           <p className="text-sm sm:text-base text-[#57534E] leading-relaxed max-w-lg">
             Every product ships directly from inspected inventory with clear warranty terms, straightforward returns, and responsive customer care.

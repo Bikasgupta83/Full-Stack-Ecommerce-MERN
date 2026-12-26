@@ -23,7 +23,7 @@ function Footer() {
               to="/"
               className="inline-flex items-baseline text-2xl font-bold tracking-tight text-[#FAF9F7]"
             >
-              Exclusive
+              ApnaStore
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C2410C] ml-0.5 mb-0.5" />
             </Link>
             <p className="text-sm text-[#A8A29E] max-w-xs leading-relaxed">
@@ -137,7 +137,7 @@ function Footer() {
                   Contact &amp; help
                 </Link>
               </li>
-              <li className="text-[#A8A29E] pt-1">support@exclusive-store.com</li>
+              <li className="text-[#A8A29E] pt-1">support@apnastore.com</li>
               <li className="text-[#A8A29E] font-mono text-xs">+1 (800) 555-0194</li>
             </ul>
           </div>
@@ -145,7 +145,7 @@ function Footer() {
 
         {/* Bottom bar */}
         <div className="border-t border-[#2E2C28] mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A8A29E]">
-          <p>&copy; {new Date().getFullYear()} Exclusive. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} ApnaStore. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <span>Free shipping over $140</span>
             <span>30-day returns</span>

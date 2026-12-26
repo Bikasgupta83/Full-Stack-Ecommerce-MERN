@@ -54,8 +54,8 @@ export default function Contact() {
             <div>
               <h2 className="text-sm font-semibold text-[#171614] mb-1">Email</h2>
               <p className="text-xs text-[#78716C] mb-2">Replies within 24 hours</p>
-              <p className="text-sm text-[#171614]">support@exclusive-store.com</p>
-              <p className="text-sm text-[#57534E]">orders@exclusive-store.com</p>
+              <p className="text-sm text-[#171614]">support@apnastore.com</p>
+              <p className="text-sm text-[#57534E]">orders@apnastore.com</p>
             </div>
           </div>
 
