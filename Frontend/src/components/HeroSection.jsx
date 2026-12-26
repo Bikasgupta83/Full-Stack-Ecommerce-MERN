@@ -63,7 +63,6 @@ export default function HeroSection() {
         {/* Left Categories */}
         <div className="lg:col-span-3 bg-white rounded-lg border border-neutral p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
-            <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-primary-dark" />
             <h3 className="font-bold text-base sm:text-lg text-gray-800">Shop by Category</h3>
           </div>
         {loading ? (
